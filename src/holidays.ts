@@ -1,5 +1,4 @@
-import holidays2083Json from "../data/holidays/2083.json";
-
+import { BUNDLED_HOLIDAY_FILES } from "./bundled-files.js";
 import { memoizeByLoaderYear } from "./cache.js";
 import { MitiCoreError } from "./errors.js";
 import type { HolidayRecord } from "./types.js";
@@ -35,22 +34,12 @@ export type HolidaySource =
 /** Injectable data source so tests and hosts can supply their own JSON. */
 export type HolidayLoader = (bsYear: number) => HolidaySource;
 
-/**
- * Import map for bundled holiday files. Every new
- * `data/holidays/<bsYear>.json` must be registered here; unregistered years
- * are treated as missing.
- */
-const BUNDLED_HOLIDAY_FILES: ReadonlyMap<number, () => unknown> = new Map<
-  number,
-  () => unknown
->([[2083, () => holidays2083Json]]);
-
 export const bundledHolidayLoader: HolidayLoader = (bsYear) => {
-  const load = BUNDLED_HOLIDAY_FILES.get(bsYear);
-  if (load === undefined) {
+  const data = BUNDLED_HOLIDAY_FILES.get(bsYear);
+  if (data === undefined) {
     return { kind: "missing" };
   }
-  return { kind: "available", data: load() };
+  return { kind: "available", data };
 };
 
 const EMPTY_HOLIDAYS: readonly HolidayRecord[] = Object.freeze([]);

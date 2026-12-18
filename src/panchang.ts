@@ -1,8 +1,7 @@
 import { safeBsToAd, type BsDate } from "@netsh/miti";
 
-import panchang2083Json from "../data/panchang/2083.json";
-
 import { isSameBsDate } from "./bs-date.js";
+import { BUNDLED_PANCHANG_FILES } from "./bundled-files.js";
 import { memoizeByLoaderYear } from "./cache.js";
 import { MitiCoreError } from "./errors.js";
 import { resolveTithi } from "./tithi-overrides.js";
@@ -55,21 +54,12 @@ export interface TithiLookupOptions {
   readonly calculator: TithiCalculator;
 }
 
-/**
- * Import map for bundled panchang override files. Unregistered years are
- * treated as missing and fall through to the calculator.
- */
-const BUNDLED_PANCHANG_FILES: ReadonlyMap<number, () => unknown> = new Map<
-  number,
-  () => unknown
->([[2083, () => panchang2083Json]]);
-
 export const bundledPanchangLoader: PanchangLoader = (bsYear) => {
-  const load = BUNDLED_PANCHANG_FILES.get(bsYear);
-  if (load === undefined) {
+  const data = BUNDLED_PANCHANG_FILES.get(bsYear);
+  if (data === undefined) {
     return { kind: "missing" };
   }
-  return { kind: "available", data: load() };
+  return { kind: "available", data };
 };
 
 export const defaultTithiLookupOptions: TithiLookupOptions = {
@@ -201,6 +191,19 @@ function parsePanchangRecord(
     );
   }
 
+  const tithiNumber = parseOptionalTithiNumber(
+    input["tithiNumber"],
+    `${path}.tithiNumber`,
+  );
+  if (!tithiNumber.ok) {
+    return tithiNumber;
+  }
+
+  const tithiNe = parseOptionalString(input["tithiNe"], `${path}.tithiNe`);
+  if (!tithiNe.ok) {
+    return tithiNe;
+  }
+
   const nakshatra = parseOptionalString(
     input["nakshatra"],
     `${path}.nakshatra`,
@@ -246,6 +249,10 @@ function parsePanchangRecord(
     bsDate: bsDate.value,
     tithi,
     paksha,
+    ...(tithiNumber.value !== undefined
+      ? { tithiNumber: tithiNumber.value }
+      : {}),
+    ...(tithiNe.value !== undefined ? { tithiNe: tithiNe.value } : {}),
     ...(nakshatra.value !== undefined
       ? { nakshatra: nakshatra.value }
       : {}),
@@ -272,6 +279,28 @@ function parseOptionalString(
       "INVALID_PANCHANG_DATA",
       path,
       "expected a non-empty string when present",
+    );
+  }
+  return { ok: true, value: input };
+}
+
+function parseOptionalTithiNumber(
+  input: unknown,
+  path: string,
+): ParseResult<number | undefined> {
+  if (input === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (
+    typeof input !== "number" ||
+    !Number.isInteger(input) ||
+    input < 1 ||
+    input > 30
+  ) {
+    return fail(
+      "INVALID_PANCHANG_DATA",
+      path,
+      "expected an integer from 1 to 30 when present",
     );
   }
   return { ok: true, value: input };

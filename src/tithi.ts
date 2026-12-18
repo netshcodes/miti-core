@@ -81,6 +81,15 @@ export const TITHI_NAMES: readonly TithiName[] = TITHI_NAME_ROWS.map(
  * the result never depends on the host device timezone.
  */
 export function kathmanduSunrise(adDate: AdDate): Date {
+  return searchSunEvent(adDate, 1);
+}
+
+/** Returns the Kathmandu sunset instant for a Gregorian date, same anchoring as sunrise. */
+export function kathmanduSunset(adDate: AdDate): Date {
+  return searchSunEvent(adDate, -1);
+}
+
+function searchSunEvent(adDate: AdDate, direction: 1 | -1): Date {
   const observer = new Observer(
     KATHMANDU_OBSERVER.latitude,
     KATHMANDU_OBSERVER.longitude,
@@ -88,19 +97,20 @@ export function kathmanduSunrise(adDate: AdDate): Date {
   );
   const localMidnight =
     Date.UTC(adDate.year, adDate.month - 1, adDate.day) - NEPAL_UTC_OFFSET_MS;
-  const sunrise = SearchRiseSet(
+  const event = SearchRiseSet(
     Body.Sun,
     observer,
-    1,
+    direction,
     new Date(localMidnight),
     1,
   );
-  if (sunrise === null) {
+  if (event === null) {
+    const label = direction === 1 ? "sunrise" : "sunset";
     throw new Error(
-      `Kathmandu sunrise not found for ${adDate.year}-${adDate.month}-${adDate.day}`,
+      `Kathmandu ${label} not found for ${adDate.year}-${adDate.month}-${adDate.day}`,
     );
   }
-  return sunrise.date;
+  return event.date;
 }
 
 /** Moon minus Sun ecliptic longitude in degrees, normalized to [0, 360). */

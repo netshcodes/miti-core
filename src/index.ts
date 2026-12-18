@@ -45,6 +45,7 @@ export {
   TITHI_NAMES,
   astronomicalTithiForBsDate,
   kathmanduSunrise,
+  kathmanduSunset,
   lunarElongation,
   tithiInfoAt,
   tithiInfoForNumber,
@@ -58,6 +59,7 @@ export {
   bundledTithiOverrides,
   getTithiOverride,
   parseTithiOverrides,
+  resolveTithi,
   type TithiOverride,
   type TithiOverrideData,
 } from "./tithi-overrides.js";

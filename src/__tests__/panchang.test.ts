@@ -24,7 +24,7 @@ function captureError(run: () => void): unknown {
 }
 
 describe("getTithiForBsDate", () => {
-  it("computes the udaya tithi when no override exists", () => {
+  it("resolves the udaya tithi from bundled panchang data", () => {
     const tithi = getTithiForBsDate({ year: 2083, month: 9, day: 1 });
 
     expect(tithi.tithi).toBe("Saptami");

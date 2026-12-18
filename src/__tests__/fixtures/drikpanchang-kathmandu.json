@@ -2,11 +2,12 @@
   "source": "DrikPanchang day panchang for Kathmandu, Nepal (geoname-id 1283240)",
   "url": "https://www.drikpanchang.com/panchang/day-panchang.html?geoname-id=1283240",
   "fetchedAt": "2026-12-17",
-  "note": "tithi is the udaya tithi prevailing at sunrise; times are Asia/Kathmandu (UTC+5:45); null means no value within the panchang day",
+  "note": "tithi is the udaya tithi prevailing at sunrise; sunrise/sunset/tithi-end times are Asia/Kathmandu (UTC+5:45); null means no value within the panchang day",
   "entries": [
     {
       "adDate": "2026-04-14",
       "sunrise": "05:40",
+      "sunset": "06:28",
       "tithi": "Dwadashi, Krishna",
       "tithiEnds": "12:27",
       "nextTithi": "Trayodashi, Krishna"
@@ -14,6 +15,7 @@
     {
       "adDate": "2026-04-24",
       "sunrise": "05:31",
+      "sunset": "06:33",
       "tithi": "Ashtami, Shukla",
       "tithiEnds": "07:36",
       "nextTithi": "Navami, Shukla"
@@ -21,6 +23,7 @@
     {
       "adDate": "2026-05-04",
       "sunrise": "05:22",
+      "sunset": "06:39",
       "tithi": "Tritiya, Krishna",
       "tithiEnds": null,
       "nextTithi": null
@@ -28,6 +31,7 @@
     {
       "adDate": "2026-05-14",
       "sunrise": "05:15",
+      "sunset": "06:45",
       "tithi": "Dwadashi, Krishna",
       "tithiEnds": "11:35",
       "nextTithi": "Trayodashi, Krishna"
@@ -35,6 +39,7 @@
     {
       "adDate": "2026-05-24",
       "sunrise": "05:11",
+      "sunset": "06:51",
       "tithi": "Navami, Shukla",
       "tithiEnds": "04:45",
       "nextTithi": "Dashami, Shukla"
@@ -42,6 +47,7 @@
     {
       "adDate": "2026-06-03",
       "sunrise": "05:08",
+      "sunset": "06:56",
       "tithi": "Tritiya, Krishna",
       "tithiEnds": "09:36",
       "nextTithi": "Chaturthi, Krishna"
@@ -49,6 +55,7 @@
     {
       "adDate": "2026-06-13",
       "sunrise": "05:08",
+      "sunset": "07:00",
       "tithi": "Trayodashi, Krishna",
       "tithiEnds": "04:22",
       "nextTithi": "Chaturdashi, Krishna"
@@ -56,6 +63,7 @@
     {
       "adDate": "2026-06-23",
       "sunrise": "05:09",
+      "sunset": "07:03",
       "tithi": "Navami, Shukla",
       "tithiEnds": "04:54",
       "nextTithi": "Dashami, Shukla"
@@ -63,6 +71,7 @@
     {
       "adDate": "2026-07-03",
       "sunrise": "05:12",
+      "sunset": "07:04",
       "tithi": "Tritiya, Krishna",
       "tithiEnds": "11:35",
       "nextTithi": "Chaturthi, Krishna"
@@ -70,6 +79,7 @@
     {
       "adDate": "2026-07-13",
       "sunrise": "05:17",
+      "sunset": "07:02",
       "tithi": "Chaturdashi, Krishna",
       "tithiEnds": "07:04",
       "nextTithi": "Amavasya"
@@ -77,6 +87,7 @@
     {
       "adDate": "2026-07-23",
       "sunrise": "05:22",
+      "sunset": "06:58",
       "tithi": "Navami, Shukla",
       "tithiEnds": "07:18",
       "nextTithi": "Dashami, Shukla"
@@ -84,6 +95,7 @@
     {
       "adDate": "2026-08-02",
       "sunrise": "05:27",
+      "sunset": "06:53",
       "tithi": "Chaturthi, Krishna",
       "tithiEnds": "11:30",
       "nextTithi": "Panchami, Krishna"
@@ -91,6 +103,7 @@
     {
       "adDate": "2026-08-12",
       "sunrise": "05:32",
+      "sunset": "06:45",
       "tithi": "Amavasya",
       "tithiEnds": "11:21",
       "nextTithi": "Pratipada, Shukla"
@@ -98,6 +111,7 @@
     {
       "adDate": "2026-08-22",
       "sunrise": "05:38",
+      "sunset": "06:35",
       "tithi": "Dashami, Shukla",
       "tithiEnds": "02:15",
       "nextTithi": "Ekadashi, Shukla"
@@ -105,6 +119,7 @@
     {
       "adDate": "2026-09-01",
       "sunrise": "05:42",
+      "sunset": "06:25",
       "tithi": "Chaturthi, Krishna",
       "tithiEnds": "07:56",
       "nextTithi": "Panchami, Krishna"
@@ -112,6 +127,7 @@
     {
       "adDate": "2026-09-11",
       "sunrise": "05:47",
+      "sunset": "06:13",
       "tithi": "Amavasya",
       "tithiEnds": "09:11",
       "nextTithi": "Pratipada, Shukla"
@@ -119,6 +135,7 @@
     {
       "adDate": "2026-09-21",
       "sunrise": "05:52",
+      "sunset": "06:02",
       "tithi": "Dashami, Shukla",
       "tithiEnds": "08:15",
       "nextTithi": "Ekadashi, Shukla"
@@ -126,6 +143,7 @@
     {
       "adDate": "2026-10-01",
       "sunrise": "05:56",
+      "sunset": "05:50",
       "tithi": "Panchami, Krishna",
       "tithiEnds": "12:50",
       "nextTithi": "Shashthi, Krishna"
@@ -133,6 +151,7 @@
     {
       "adDate": "2026-10-11",
       "sunrise": "06:01",
+      "sunset": "05:39",
       "tithi": "Pratipada, Shukla",
       "tithiEnds": "09:45",
       "nextTithi": "Dwitiya, Shukla"
@@ -140,6 +159,7 @@
     {
       "adDate": "2026-10-21",
       "sunrise": "06:07",
+      "sunset": "05:29",
       "tithi": "Dashami, Shukla",
       "tithiEnds": "02:26",
       "nextTithi": "Ekadashi, Shukla"
@@ -147,6 +167,7 @@
     {
       "adDate": "2026-10-31",
       "sunrise": "06:14",
+      "sunset": "05:21",
       "tithi": "Shashthi, Krishna",
       "tithiEnds": "05:12",
       "nextTithi": "Saptami, Krishna"
@@ -154,6 +175,7 @@
     {
       "adDate": "2026-11-10",
       "sunrise": "06:21",
+      "sunset": "05:14",
       "tithi": "Pratipada, Shukla",
       "tithiEnds": "02:15",
       "nextTithi": "Dwitiya, Shukla"
@@ -161,6 +183,7 @@
     {
       "adDate": "2026-11-20",
       "sunrise": "06:28",
+      "sunset": "05:10",
       "tithi": "Dashami, Shukla",
       "tithiEnds": "07:30",
       "nextTithi": "Ekadashi, Shukla"
@@ -168,6 +191,7 @@
     {
       "adDate": "2026-11-30",
       "sunrise": "06:36",
+      "sunset": "05:08",
       "tithi": "Saptami, Krishna",
       "tithiEnds": "12:26",
       "nextTithi": "Ashtami, Krishna"
@@ -175,6 +199,7 @@
     {
       "adDate": "2026-12-10",
       "sunrise": "06:43",
+      "sunset": "05:09",
       "tithi": "Pratipada, Shukla",
       "tithiEnds": "09:00",
       "nextTithi": "Dwitiya, Shukla"
@@ -182,6 +207,7 @@
     {
       "adDate": "2026-12-20",
       "sunrise": "06:50",
+      "sunset": "05:13",
       "tithi": "Ekadashi, Shukla",
       "tithiEnds": "08:29",
       "nextTithi": "Dwadashi, Shukla"
@@ -189,6 +215,7 @@
     {
       "adDate": "2026-12-30",
       "sunrise": "06:54",
+      "sunset": "05:19",
       "tithi": "Saptami, Krishna",
       "tithiEnds": "12:51",
       "nextTithi": "Ashtami, Krishna"
@@ -196,6 +223,7 @@
     {
       "adDate": "2027-01-09",
       "sunrise": "06:56",
+      "sunset": "05:26",
       "tithi": "Dwitiya, Shukla",
       "tithiEnds": null,
       "nextTithi": null
@@ -203,6 +231,7 @@
     {
       "adDate": "2027-01-19",
       "sunrise": "06:55",
+      "sunset": "05:34",
       "tithi": "Ekadashi",
       "tithiEnds": "08:04",
       "nextTithi": "Trayodashi"
@@ -210,6 +239,7 @@
     {
       "adDate": "2027-01-29",
       "sunrise": "06:52",
+      "sunset": "05:42",
       "tithi": "Ashtami, Krishna",
       "tithiEnds": "05:12",
       "nextTithi": "Navami, Krishna"
@@ -217,6 +247,7 @@
     {
       "adDate": "2027-02-08",
       "sunrise": "06:47",
+      "sunset": "05:50",
       "tithi": "Dwitiya, Shukla",
       "tithiEnds": "01:21",
       "nextTithi": "Tritiya, Shukla"
@@ -224,6 +255,7 @@
     {
       "adDate": "2027-02-18",
       "sunrise": "06:39",
+      "sunset": "05:57",
       "tithi": "Dwadashi, Shukla",
       "tithiEnds": "02:42",
       "nextTithi": "Trayodashi, Shukla"
@@ -231,6 +263,7 @@
     {
       "adDate": "2027-02-28",
       "sunrise": "06:30",
+      "sunset": "06:03",
       "tithi": "Ashtami, Krishna",
       "tithiEnds": "12:01",
       "nextTithi": "Navami, Krishna"
@@ -238,6 +271,7 @@
     {
       "adDate": "2027-03-10",
       "sunrise": "06:19",
+      "sunset": "06:09",
       "tithi": "Dwitiya, Shukla",
       "tithiEnds": "04:07",
       "nextTithi": "Tritiya, Shukla"
@@ -245,6 +279,7 @@
     {
       "adDate": "2027-03-20",
       "sunrise": "06:08",
+      "sunset": "06:15",
       "tithi": "Trayodashi, Shukla",
       "tithiEnds": "09:00",
       "nextTithi": "Chaturdashi, Shukla"
@@ -252,6 +287,7 @@
     {
       "adDate": "2027-03-30",
       "sunrise": "05:57",
+      "sunset": "06:20",
       "tithi": "Ashtami, Krishna",
       "tithiEnds": "07:54",
       "nextTithi": "Navami, Krishna"
@@ -259,6 +295,7 @@
     {
       "adDate": "2027-04-09",
       "sunrise": "05:46",
+      "sunset": "06:25",
       "tithi": "Tritiya, Shukla",
       "tithiEnds": "01:46",
       "nextTithi": "Chaturthi, Shukla"
@@ -266,6 +303,7 @@
     {
       "adDate": "2027-01-31",
       "sunrise": "06:51",
+      "sunset": "05:43",
       "tithi": "Dashami, Krishna",
       "tithiEnds": null,
       "nextTithi": null
@@ -273,6 +311,7 @@
     {
       "adDate": "2026-10-17",
       "sunrise": "06:05",
+      "sunset": "05:33",
       "tithi": "Shashthi, Shukla",
       "tithiEnds": "06:09",
       "nextTithi": "Saptami, Shukla"
@@ -280,6 +319,7 @@
     {
       "adDate": "2026-12-09",
       "sunrise": "06:43",
+      "sunset": "05:09",
       "tithi": "Pratipada, Shukla",
       "tithiEnds": null,
       "nextTithi": null
@@ -287,6 +327,7 @@
     {
       "adDate": "2026-11-18",
       "sunrise": "06:27",
+      "sunset": "05:11",
       "tithi": "Navami, Shukla",
       "tithiEnds": null,
       "nextTithi": null
@@ -294,6 +335,7 @@
     {
       "adDate": "2027-04-06",
       "sunrise": "05:49",
+      "sunset": "06:24",
       "tithi": "Chaturdashi, Krishna",
       "tithiEnds": "05:55",
       "nextTithi": "Pratipada"
@@ -301,6 +343,7 @@
     {
       "adDate": "2026-05-23",
       "sunrise": "05:11",
+      "sunset": "06:50",
       "tithi": "Saptami, Shukla",
       "tithiEnds": "05:19",
       "nextTithi": "Navami"
@@ -308,6 +351,7 @@
     {
       "adDate": "2026-07-22",
       "sunrise": "05:21",
+      "sunset": "06:59",
       "tithi": "Ashtami, Shukla",
       "tithiEnds": "05:31",
       "nextTithi": "Navami, Shukla"
@@ -315,6 +359,7 @@
     {
       "adDate": "2026-10-04",
       "sunrise": "05:58",
+      "sunset": "05:47",
       "tithi": "Ashtami, Krishna",
       "tithiEnds": "06:06",
       "nextTithi": "Dashami"
@@ -322,6 +367,7 @@
     {
       "adDate": "2027-04-05",
       "sunrise": "05:50",
+      "sunset": "06:23",
       "tithi": "Chaturdashi, Krishna",
       "tithiEnds": null,
       "nextTithi": null
@@ -329,6 +375,7 @@
     {
       "adDate": "2027-04-07",
       "sunrise": "05:48",
+      "sunset": "06:24",
       "tithi": "Pratipada, Shukla",
       "tithiEnds": "04:43",
       "nextTithi": "Dwitiya, Shukla"
@@ -336,6 +383,7 @@
     {
       "adDate": "2026-12-16",
       "sunrise": "06:47",
+      "sunset": "05:11",
       "tithi": "Saptami, Shukla",
       "tithiEnds": null
     }

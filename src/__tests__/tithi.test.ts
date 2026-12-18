@@ -6,6 +6,7 @@ import {
   KATHMANDU_OBSERVER,
   TITHI_NAMES,
   kathmanduSunrise,
+  kathmanduSunset,
   tithiInfoAt,
   tithiNumberFromElongation,
 } from "../tithi.js";
@@ -60,6 +61,12 @@ function minutesOfDay(value: string): number {
   return hours * 60 + minutes;
 }
 
+/** DrikPanchang prints sunset on a 12-hour clock; Nepal sunsets are always PM. */
+function sunsetMinutes(value: string): number {
+  const [hours = 0, minutes = 0] = value.split(":").map(Number);
+  return (hours < 12 ? hours + 12 : hours) * 60 + minutes;
+}
+
 function nptClock(instant: Date): string {
   return new Date(instant.getTime() + NPT_OFFSET_MS).toISOString().slice(11, 16);
 }
@@ -101,6 +108,19 @@ describe("Kathmandu sunrise", () => {
   it("uses the Kathmandu observer coordinates", () => {
     expect(KATHMANDU_OBSERVER.latitude).toBeCloseTo(27.7172, 4);
     expect(KATHMANDU_OBSERVER.longitude).toBeCloseTo(85.324, 4);
+  });
+
+  it("computes sunset after sunrise and within two minutes of DrikPanchang", () => {
+    for (const entry of references.entries) {
+      const adDate = parseAdDate(entry.adDate);
+      const sunrise = kathmanduSunrise(adDate);
+      const sunset = kathmanduSunset(adDate);
+      expect(sunset.getTime()).toBeGreaterThan(sunrise.getTime());
+
+      const expected = sunsetMinutes(entry.sunset);
+      const computed = minutesOfDay(nptClock(sunset));
+      expect(Math.abs(computed - expected)).toBeLessThanOrEqual(2);
+    }
   });
 
   afterEach(() => {

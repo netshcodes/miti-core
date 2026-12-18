@@ -1,0 +1,45 @@
+name: Generate BS year data
+
+on:
+  schedule:
+    - cron: "45 0 * * *" # daily at 06:30 NPT; the script no-ops unless today is Chaitra 1
+  workflow_dispatch:
+    inputs:
+      bsYear:
+        description: BS year to generate (leave empty to use the Chaitra 1 gate)
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Generate year data
+        run: |
+          if [ -n "${{ inputs.bsYear }}" ]; then
+            node scripts/generate-year.mjs "${{ inputs.bsYear }}"
+          else
+            node scripts/generate-year.mjs --on-chaitra-1
+          fi
+      - run: pnpm verify
+      - name: Commit and push changes
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(data): generate BS year data"
+          git push

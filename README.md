@@ -6,7 +6,8 @@ per-day metadata. All BS/AD conversion comes from `@netsh/miti`; this package
 adds no date math of its own.
 
 > **Status:** the astronomical tithi calculator is implemented with
-> `astronomy-engine`. Tithi is the Moon-Sun elongation at Kathmandu sunrise
+> `astronomy-engine`, and `data/panchang/2083.json` is generated (365 days,
+> `verified: false`). Tithi is the Moon-Sun elongation at Kathmandu sunrise
 > (udaya tithi), validated against DrikPanchang reference dates, with
 > `data/overrides/tithi.json` for manual boundary-day corrections. The 2083 BS
 > holiday file is still an empty placeholder awaiting curation against the
@@ -141,7 +142,7 @@ data/
 ├── overrides/
 │   └── tithi.json       # manual tithi corrections keyed by BS date
 └── panchang/
-    └── 2083.json        # empty override map, verified: false
+    └── 2083.json        # 365 generated records, verified: false
 ```
 
 `data/holidays/<bsYear>.json`:
@@ -196,6 +197,30 @@ the `miti` app caches them locally in SQLite (`expo-sqlite`).
 | Core Bikram Sambat and Gregorian conversion (`@netsh/miti`) | Only when expanding the supported BS year range or fixing conversion rules. |
 | App and widget runtime (`miti`, `MitiWidget`) | When changing calendar sync, App Group snapshot keys (`miti_widget_snapshot_v1`), or widget UI layout. |
 | Optional cloud sync and rates (`Supabase`, external market feeds) | When schema, auth flows, or rate adapters change. |
+
+## Generating year data
+
+`scripts/generate-year.mjs` writes one BS year of panchang JSON, creates a
+holiday file skeleton, and regenerates `src/bundled-files.ts`, the import map
+for bundled data.
+
+```bash
+pnpm build
+node scripts/generate-year.mjs 2084          # new year
+node scripts/generate-year.mjs 2083 --force  # regenerate
+```
+
+`.github/workflows/generate-year.yml` runs daily at 06:30 NPT and generates
+the next year on Chaitra 1. It can also run on demand through
+`workflow_dispatch` with a BS year input. The result is committed after
+`pnpm verify` passes.
+
+Holiday entries are not generated. The MoHA notice at
+[`https://moha.gov.np/en/page/holidays`](https://moha.gov.np/en/page/holidays)
+is the source, and curation stays a human step, with `verified: true` only
+after checking against it. The panchang generator covers tithi, paksha,
+tithi labels and sunrise/sunset. Nakshatra, yoga and karana need a verified
+ayanamsa and are not generated yet.
 
 ## Development
 
