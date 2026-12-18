@@ -48,98 +48,102 @@ const tithi = getTithiForBsDate({ year: 2083, month: 9, day: 1 });
 // { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी" }
 ```
 
+## Using it without the miti app
+
+`@netsh/miti-core` is a standalone TypeScript library. It does not depend on the
+`miti` app, and it makes no network calls. Holiday and panchang JSON ship inside
+the package, and tithi is computed locally with `astronomy-engine`. Import it in
+any project that runs on Node.js 22.14 or later. Its `@netsh/miti` dependency
+(for BS to AD conversion) installs automatically, so you do not add it yourself.
+
 ## API
 
 Everything below is exported from the package root.
 
 ### Day metadata
 
-- `getDayMetadata(bsDate: BsDate, deps?: DayMetadataDeps): DayMetadata`
-  aggregates holidays, festivals and tithi for one BS day.
-  - `isHoliday` is true when a public holiday record (or a festival with
-    category `publicHoliday`) falls on the day.
-  - `source` is always `"miti-core"`.
-  - `verified` is true only when every contributing holiday and festival
-    record is verified (vacuously true with no records).
-  - A missing tithi is a normal state: a calculator error with code
-    `TITHI_CALCULATION_NOT_IMPLEMENTED` is swallowed, any other error
-    propagates.
-- `DayMetadata` is
-  `{ tithi?: TithiInfo; festivals: readonly FestivalRecord[]; holidays: readonly HolidayRecord[]; isHoliday: boolean; source: string; verified: boolean }`.
-- `DayMetadataDeps` is
-  `{ holidayLoader; festivalLoader; panchangLoader; tithiCalculator }`.
-  `defaultDayMetadataDeps` provides the bundled defaults. `FestivalLoader`
-  and `emptyFestivalLoader` inject festival records, empty by default.
+| Prop | What it does |
+| --- | --- |
+| `getDayMetadata(bsDate: BsDate, deps?: DayMetadataDeps): DayMetadata` | Aggregates holidays, festivals and tithi for one BS day. |
+| `DayMetadata` | `{ tithi?: TithiInfo; festivals: readonly FestivalRecord[]; holidays: readonly HolidayRecord[]; isHoliday: boolean; source: string; verified: boolean }`. |
+| `DayMetadataDeps` | `{ holidayLoader; festivalLoader; panchangLoader; tithiCalculator }`. |
+| `defaultDayMetadataDeps` | The bundled default deps. |
+| `FestivalLoader`, `emptyFestivalLoader` | Festival source type and the empty default. |
+
+`getDayMetadata` behavior:
+
+- `isHoliday` is true when a public holiday record (or a festival with
+  category `publicHoliday`) falls on the day.
+- `source` is always `"miti-core"`.
+- `verified` is true only when every contributing holiday and festival
+  record is verified (vacuously true with no records).
+- A missing tithi is a normal state: a calculator error with code
+  `TITHI_CALCULATION_NOT_IMPLEMENTED` is swallowed, any other error
+  propagates.
 
 ### Holidays
 
-- `getHolidaysForBsYear(bsYear: number, loader?: HolidayLoader): readonly HolidayRecord[]`
-  returns curated holidays. A missing year returns an empty readonly array;
-  malformed data throws `MitiCoreError`.
-- `parseHolidayYearData(input: unknown): HolidayDataParseResult` validates
-  raw JSON and returns either `{ ok: true, value }` or `{ ok: false, error }`
-  with a JSON path on the error.
-- `isHolidayYearData(value: unknown): value is HolidayYearData` is the
-  verifying type guard behind the parser.
-- `HolidayYearData` is
-  `{ version: 1; bsYear; source; generatedAt; verified; holidays: readonly HolidayRecord[] }`.
-- `bundledHolidayLoader` resolves `data/holidays/<bsYear>.json` through the
-  package's import map. `HolidayLoader` is `(bsYear) => HolidaySource`, and
-  `HolidaySource` is `{ kind: "missing" } | { kind: "available", data: unknown }`.
+| Prop | What it does |
+| --- | --- |
+| `getHolidaysForBsYear(bsYear: number, loader?: HolidayLoader): readonly HolidayRecord[]` | Returns curated holidays. A missing year returns an empty readonly array; malformed data throws `MitiCoreError`. |
+| `parseHolidayYearData(input: unknown): HolidayDataParseResult` | Validates raw JSON. Returns `{ ok: true, value }` or `{ ok: false, error }` with a JSON path on the error. |
+| `isHolidayYearData(value: unknown): value is HolidayYearData` | Verifying type guard behind the parser. |
+| `HolidayYearData` | `{ version: 1; bsYear; source; generatedAt; verified; holidays: readonly HolidayRecord[] }`. |
+| `bundledHolidayLoader` | Resolves `data/holidays/<bsYear>.json` through the package import map. |
+| `HolidayLoader` | `(bsYear) => HolidaySource`. |
+| `HolidaySource` | `{ kind: "missing" } \| { kind: "available", data: unknown }`. |
 
 ### Tithi and panchang
 
-- `getTithiForBsDate(bsDate: BsDate, options?: TithiLookupOptions): TithiInfo`
-  returns a curated override when `data/panchang/<bsYear>.json` has a record
-  for the date; otherwise it delegates to the injected `TithiCalculator`.
-  `TithiLookupOptions` is `{ loader; calculator }`, and
-  `defaultTithiLookupOptions` bundles the defaults.
-- `TithiCalculator` is the astronomical-calculation seam:
-  `{ calculate(bsDate: BsDate): TithiInfo }`. The bundled
-  `astronomicalTithiCalculator` first consults `data/overrides/tithi.json`,
-  then computes the udaya tithi at Kathmandu sunrise.
-- `astronomicalTithiForBsDate(bsDate: BsDate): TithiInfo` computes the tithi
-  directly, without the year-file override layer.
-- `KATHMANDU_OBSERVER` is
-  `{ latitude: 27.7172, longitude: 85.324, elevationMeters: 1400 }` with type
-  `KathmanduObserver`. `kathmanduSunrise(adDate: AdDate): Date` and
-  `kathmanduSunset(adDate: AdDate): Date` return explicit UTC instants for a
-  Gregorian date.
-- `lunarElongation(instant: Date): number` is the Moon minus Sun ecliptic
-  longitude in degrees, 0 to 360. `tithiNumberFromElongation(elongation: number): number`
-  maps a 12° sector to tithi 1-30, `tithiNumberAt(instant: Date): number` does
-  the same at an instant, and `tithiInfoForNumber(number: number): TithiInfo`
-  with `tithiInfoAt(instant: Date): TithiInfo` return the full metadata.
-- `TITHI_NAMES` is the 30-entry `TithiName` table
-  (`{ number; paksha; pakshaNe; nameEn; nameNe }`). `Paksha` is
-  `"shukla" | "krishna"`.
-- `parsePanchangYearData(input: unknown): PanchangDataParseResult` and
-  `isPanchangYearData(value: unknown): value is PanchangYearData` validate
-  panchang files. `PanchangYearData` is
-  `{ version: 1; bsYear; source; generatedAt; verified; records: readonly PanchangRecord[] }`.
-- `bundledPanchangLoader: PanchangLoader` resolves
-  `data/panchang/<bsYear>.json`. `PanchangLoader` is `(bsYear) => PanchangSource`,
-  and `PanchangSource` is
-  `{ kind: "missing" } | { kind: "available", data: unknown }`.
+| Prop | What it does |
+| --- | --- |
+| `getTithiForBsDate(bsDate: BsDate, options?: TithiLookupOptions): TithiInfo` | Returns a curated override when `data/panchang/<bsYear>.json` has a record for the date; otherwise delegates to the injected `TithiCalculator`. |
+| `TithiLookupOptions` | `{ loader; calculator }`. |
+| `defaultTithiLookupOptions` | The bundled default options. |
+| `TithiCalculator` | The astronomical-calculation seam, `{ calculate(bsDate: BsDate): TithiInfo }`. |
+| `astronomicalTithiCalculator` | Consults `data/overrides/tithi.json`, then computes the udaya tithi at Kathmandu sunrise. |
+| `astronomicalTithiForBsDate(bsDate: BsDate): TithiInfo` | Computes the tithi directly, without the year-file override layer. |
+| `KATHMANDU_OBSERVER` | `{ latitude: 27.7172, longitude: 85.324, elevationMeters: 1400 }`, type `KathmanduObserver`. |
+| `kathmanduSunrise(adDate: AdDate): Date` | Explicit UTC sunrise instant for a Gregorian date. |
+| `kathmanduSunset(adDate: AdDate): Date` | Explicit UTC sunset instant for a Gregorian date. |
+| `lunarElongation(instant: Date): number` | Moon minus Sun ecliptic longitude in degrees, 0 to 360. |
+| `tithiNumberFromElongation(elongation: number): number` | Maps a 12° sector to tithi 1-30. |
+| `tithiNumberAt(instant: Date): number` | Tithi number at an instant. |
+| `tithiInfoForNumber(number: number): TithiInfo` | Full metadata for a tithi number. |
+| `tithiInfoAt(instant: Date): TithiInfo` | Full metadata at an instant. |
+| `TITHI_NAMES` | The 30-entry `TithiName` table. |
+| `TithiName` | `{ number; paksha; pakshaNe; nameEn; nameNe }`. |
+| `Paksha` | `"shukla" \| "krishna"`. |
+| `parsePanchangYearData(input: unknown): PanchangDataParseResult` | Validates panchang files. |
+| `isPanchangYearData(value: unknown): value is PanchangYearData` | Verifying type guard. |
+| `PanchangYearData` | `{ version: 1; bsYear; source; generatedAt; verified; records: readonly PanchangRecord[] }`. |
+| `bundledPanchangLoader` | Resolves `data/panchang/<bsYear>.json`. |
+| `PanchangLoader` | `(bsYear) => PanchangSource`. |
+| `PanchangSource` | `{ kind: "missing" } \| { kind: "available", data: unknown }`. |
 
 ### Tithi overrides
 
-- `parseTithiOverrides(input: unknown): TithiOverrideData` validates
-  `data/overrides/tithi.json`. Keys are BS dates, and values are
-  `TithiOverride` (`{ tithiNumber: 1-30; reason: string }`).
-- `getTithiOverride(bsDate, overrides?): TithiOverride | undefined` looks one
-  up. Keys are normalized at parse time, so padding does not matter.
-- `resolveTithi(bsDate, overrides?): TithiInfo` applies an override when
-  present, otherwise computes the astronomical tithi.
-- `bundledTithiOverrides` is the parsed bundled override data.
+| Prop | What it does |
+| --- | --- |
+| `parseTithiOverrides(input: unknown): TithiOverrideData` | Validates `data/overrides/tithi.json`. Keys are BS dates, values are `TithiOverride`. |
+| `TithiOverride` | `{ tithiNumber: 1-30; reason: string }`. |
+| `TithiOverrideData` | `{ version: 1; source; overrides: ReadonlyMap<string, TithiOverride> }`. |
+| `getTithiOverride(bsDate, overrides?)` | Looks one up. Keys are normalized at parse time, so padding does not matter. |
+| `resolveTithi(bsDate, overrides?)` | Applies an override when present, otherwise computes the astronomical tithi. |
+| `bundledTithiOverrides` | The parsed bundled override data. |
 
 ### Types
 
-`BsDate`, `DayCategory`, `DayMetadata`, `FestivalRecord`, `HolidayRecord`,
-`PanchangRecord`, `SuvaSaitWindow` and `TithiInfo` are exported from the
-package root. `TithiInfo` is
-`{ tithi; paksha; tithiNumber?; tithiNe?; nakshatra?; yoga?; karana?; rashi?; sunrise?; sunset?; suvaSait? }`,
-and `PanchangRecord` is `TithiInfo` plus `bsDate`.
+| Type | Shape |
+| --- | --- |
+| `BsDate` | `{ year; month; day }` in Bikram Sambat. |
+| `DayCategory` | `"publicHoliday" \| "festival" \| "suvaSait"`. |
+| `DayMetadata` | See the Day metadata table. |
+| `FestivalRecord` | `{ id; bsDate; nameEn; nameNe; category; description?; source; verified }`. |
+| `HolidayRecord` | `{ bsDate; nameEn; nameNe; category: "publicHoliday"; description?; source; verified }`. |
+| `PanchangRecord` | `TithiInfo` plus `bsDate`. |
+| `SuvaSaitWindow` | `{ label; startsAt; endsAt }`. |
+| `TithiInfo` | `{ tithi; paksha; tithiNumber?; tithiNe?; nakshatra?; yoga?; karana?; rashi?; sunrise?; sunset?; suvaSait? }`. |
 
 Tithi conventions:
 
@@ -164,11 +168,12 @@ Tithi conventions:
 
 `MitiCoreError` extends `Error` with `code` and an optional JSON `path`:
 
-- `INVALID_BS_DATE` when the input BS date is not supported by `@netsh/miti`.
-- `INVALID_HOLIDAY_DATA` when a holiday file fails validation.
-- `INVALID_PANCHANG_DATA` when a panchang file fails validation.
-- `TITHI_CALCULATION_NOT_IMPLEMENTED` when an injected `TithiCalculator`
-  cannot compute a tithi. `getDayMetadata` treats it as a missing tithi.
+| Code | When |
+| --- | --- |
+| `INVALID_BS_DATE` | The input BS date is not supported by `@netsh/miti`. |
+| `INVALID_HOLIDAY_DATA` | A holiday file fails validation. |
+| `INVALID_PANCHANG_DATA` | A panchang file fails validation. |
+| `TITHI_CALCULATION_NOT_IMPLEMENTED` | An injected `TithiCalculator` cannot compute a tithi. `getDayMetadata` treats it as a missing tithi. |
 
 ## Data files
 
