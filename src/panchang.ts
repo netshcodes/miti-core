@@ -35,7 +35,7 @@ export type PanchangLoader = (bsYear: number) => PanchangSource;
 
 /**
  * Seam for astronomical tithi computation. The tithi is the 12° segment of
- * the Moon–Sun angular separation evaluated at Kathmandu sunrise (UTC+5:45);
+ * the Moon-Sun angular separation evaluated at Kathmandu sunrise (UTC+5:45);
  * the default implementation uses astronomy-engine and can be overridden by
  * `data/overrides/tithi.json` for boundary days.
  */
