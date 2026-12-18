@@ -1,0 +1,335 @@
+import { safeBsToAd, type BsDate } from "@netsh/miti";
+
+import panchang2083Json from "../data/panchang/2083.json";
+
+import { isSameBsDate } from "./bs-date.js";
+import { memoizeByLoaderYear } from "./cache.js";
+import { MitiCoreError } from "./errors.js";
+import type { PanchangRecord, SuvaSaitWindow, TithiInfo } from "./types.js";
+import {
+  fail,
+  isNonEmptyString,
+  isPlainObject,
+  parseBsDate,
+  parseYearEnvelope,
+  type ParseResult,
+} from "./validation.js";
+
+/** Validated shape of `data/panchang/<bsYear>.json`. */
+export interface PanchangYearData {
+  readonly version: 1;
+  readonly bsYear: number;
+  readonly source: string;
+  readonly generatedAt: string;
+  readonly verified: boolean;
+  readonly records: readonly PanchangRecord[];
+}
+
+export type PanchangDataParseResult = ParseResult<PanchangYearData>;
+
+export type PanchangSource =
+  | { readonly kind: "missing" }
+  | { readonly kind: "available"; readonly data: unknown };
+
+export type PanchangLoader = (bsYear: number) => PanchangSource;
+
+/**
+ * Seam for astronomical tithi computation. The tithi is the 12° segment of
+ * the Moon–Sun angular separation evaluated at Kathmandu sunrise (UTC+5:45);
+ * a real implementation needs an ephemeris and validation against Nepal
+ * Panchanga Nirnayak Samiti tables. Nothing is approximated here.
+ */
+export interface TithiCalculator {
+  calculate(bsDate: BsDate): TithiInfo;
+}
+
+export const astronomicalTithiCalculator: TithiCalculator = {
+  calculate(bsDate: BsDate): TithiInfo {
+    void bsDate;
+    // TODO: compute floor(moonSunSeparation / 12) at Kathmandu sunrise once an
+    // ephemeris is selected and verified against official Panchanga tables.
+    throw new MitiCoreError(
+      "TITHI_CALCULATION_NOT_IMPLEMENTED",
+      "Astronomical tithi calculation is not implemented. Use a curated panchang override or inject a TithiCalculator.",
+    );
+  },
+};
+
+export interface TithiLookupOptions {
+  readonly loader: PanchangLoader;
+  readonly calculator: TithiCalculator;
+}
+
+/**
+ * Import map for bundled panchang override files. Unregistered years are
+ * treated as missing and fall through to the calculator.
+ */
+const BUNDLED_PANCHANG_FILES: ReadonlyMap<number, () => unknown> = new Map<
+  number,
+  () => unknown
+>([[2083, () => panchang2083Json]]);
+
+export const bundledPanchangLoader: PanchangLoader = (bsYear) => {
+  const load = BUNDLED_PANCHANG_FILES.get(bsYear);
+  if (load === undefined) {
+    return { kind: "missing" };
+  }
+  return { kind: "available", data: load() };
+};
+
+export const defaultTithiLookupOptions: TithiLookupOptions = {
+  loader: bundledPanchangLoader,
+  calculator: astronomicalTithiCalculator,
+};
+
+export function isPanchangYearData(
+  value: unknown,
+): value is PanchangYearData {
+  return parsePanchangYearData(value).ok;
+}
+
+/**
+ * Runtime validator for `data/panchang/<bsYear>.json`. A missing year, not a
+ * malformed file, is the normal "unavailable" state.
+ */
+export function parsePanchangYearData(
+  input: unknown,
+): PanchangDataParseResult {
+  const parsed = parseYearEnvelope(input, {
+    code: "INVALID_PANCHANG_DATA",
+    entriesKey: "records",
+    parseEntry: parsePanchangRecord,
+  });
+  if (!parsed.ok) {
+    return parsed;
+  }
+
+  const { entries, ...envelope } = parsed.value;
+  return { ok: true, value: { ...envelope, records: entries } };
+}
+
+/**
+ * Resolves the tithi for a BS date. A curated panchang override wins; when no
+ * override exists the injected calculator runs. The default calculator throws
+ * `MitiCoreError("TITHI_CALCULATION_NOT_IMPLEMENTED")` until the astronomy
+ * seam is implemented.
+ */
+export function getTithiForBsDate(
+  bsDate: BsDate,
+  options: TithiLookupOptions = defaultTithiLookupOptions,
+): TithiInfo {
+  const ad = safeBsToAd(bsDate);
+  if (!ad.ok) {
+    throw new MitiCoreError(
+      "INVALID_BS_DATE",
+      `$.bsDate: ${ad.error.message}`,
+      "$.bsDate",
+    );
+  }
+
+  const source = options.loader(bsDate.year);
+  if (source.kind === "available") {
+    const parsed = memoizeByLoaderYear(
+      panchangCache,
+      options.loader,
+      bsDate.year,
+      () => parseLoadedPanchang(source.data, bsDate.year),
+    );
+
+    const override = parsed.records.find((record) =>
+      isSameBsDate(record.bsDate, bsDate),
+    );
+    if (override !== undefined) {
+      return toTithiInfo(override);
+    }
+  }
+
+  return options.calculator.calculate(bsDate);
+}
+
+const panchangCache = new WeakMap<PanchangLoader, Map<number, PanchangYearData>>();
+
+function parseLoadedPanchang(data: unknown, bsYear: number): PanchangYearData {
+  const parsed = parsePanchangYearData(data);
+  if (!parsed.ok) {
+    throw parsed.error;
+  }
+
+  if (parsed.value.bsYear !== bsYear) {
+    throw new MitiCoreError(
+      "INVALID_PANCHANG_DATA",
+      `$.bsYear: expected ${bsYear} to match the requested BS year`,
+      "$.bsYear",
+    );
+  }
+
+  return parsed.value;
+}
+
+function toTithiInfo(record: PanchangRecord): TithiInfo {
+  const { bsDate: _bsDate, ...info } = record;
+  return info;
+}
+
+function parsePanchangRecord(
+  input: unknown,
+  path: string,
+): ParseResult<PanchangRecord> {
+  if (!isPlainObject(input)) {
+    return fail("INVALID_PANCHANG_DATA", path, "expected an object");
+  }
+
+  const bsDate = parseBsDate(
+    input["bsDate"],
+    `${path}.bsDate`,
+    "INVALID_PANCHANG_DATA",
+  );
+  if (!bsDate.ok) {
+    return bsDate;
+  }
+
+  const tithi = input["tithi"];
+  if (!isNonEmptyString(tithi)) {
+    return fail(
+      "INVALID_PANCHANG_DATA",
+      `${path}.tithi`,
+      "expected a non-empty string",
+    );
+  }
+
+  const paksha = input["paksha"];
+  if (!isNonEmptyString(paksha)) {
+    return fail(
+      "INVALID_PANCHANG_DATA",
+      `${path}.paksha`,
+      "expected a non-empty string",
+    );
+  }
+
+  const nakshatra = parseOptionalString(
+    input["nakshatra"],
+    `${path}.nakshatra`,
+  );
+  if (!nakshatra.ok) {
+    return nakshatra;
+  }
+
+  const yoga = parseOptionalString(input["yoga"], `${path}.yoga`);
+  if (!yoga.ok) {
+    return yoga;
+  }
+
+  const karana = parseOptionalString(input["karana"], `${path}.karana`);
+  if (!karana.ok) {
+    return karana;
+  }
+
+  const rashi = parseOptionalString(input["rashi"], `${path}.rashi`);
+  if (!rashi.ok) {
+    return rashi;
+  }
+
+  const sunrise = parseOptionalString(input["sunrise"], `${path}.sunrise`);
+  if (!sunrise.ok) {
+    return sunrise;
+  }
+
+  const sunset = parseOptionalString(input["sunset"], `${path}.sunset`);
+  if (!sunset.ok) {
+    return sunset;
+  }
+
+  const suvaSait = parseOptionalSuvaSait(
+    input["suvaSait"],
+    `${path}.suvaSait`,
+  );
+  if (!suvaSait.ok) {
+    return suvaSait;
+  }
+
+  const record: PanchangRecord = {
+    bsDate: bsDate.value,
+    tithi,
+    paksha,
+    ...(nakshatra.value !== undefined
+      ? { nakshatra: nakshatra.value }
+      : {}),
+    ...(yoga.value !== undefined ? { yoga: yoga.value } : {}),
+    ...(karana.value !== undefined ? { karana: karana.value } : {}),
+    ...(rashi.value !== undefined ? { rashi: rashi.value } : {}),
+    ...(sunrise.value !== undefined ? { sunrise: sunrise.value } : {}),
+    ...(sunset.value !== undefined ? { sunset: sunset.value } : {}),
+    ...(suvaSait.value !== undefined ? { suvaSait: suvaSait.value } : {}),
+  };
+
+  return { ok: true, value: record };
+}
+
+function parseOptionalString(
+  input: unknown,
+  path: string,
+): ParseResult<string | undefined> {
+  if (input === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (!isNonEmptyString(input)) {
+    return fail(
+      "INVALID_PANCHANG_DATA",
+      path,
+      "expected a non-empty string when present",
+    );
+  }
+  return { ok: true, value: input };
+}
+
+function parseOptionalSuvaSait(
+  input: unknown,
+  path: string,
+): ParseResult<readonly SuvaSaitWindow[] | undefined> {
+  if (input === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (!Array.isArray(input)) {
+    return fail("INVALID_PANCHANG_DATA", path, "expected an array when present");
+  }
+
+  const entries: readonly unknown[] = input;
+  const windows: SuvaSaitWindow[] = [];
+  for (const [index, entry] of entries.entries()) {
+    const entryPath = `${path}[${index}]`;
+    if (!isPlainObject(entry)) {
+      return fail("INVALID_PANCHANG_DATA", entryPath, "expected an object");
+    }
+
+    const label = entry["label"];
+    if (!isNonEmptyString(label)) {
+      return fail(
+        "INVALID_PANCHANG_DATA",
+        `${entryPath}.label`,
+        "expected a non-empty string",
+      );
+    }
+
+    const startsAt = entry["startsAt"];
+    if (!isNonEmptyString(startsAt)) {
+      return fail(
+        "INVALID_PANCHANG_DATA",
+        `${entryPath}.startsAt`,
+        "expected a non-empty string",
+      );
+    }
+
+    const endsAt = entry["endsAt"];
+    if (!isNonEmptyString(endsAt)) {
+      return fail(
+        "INVALID_PANCHANG_DATA",
+        `${entryPath}.endsAt`,
+        "expected a non-empty string",
+      );
+    }
+
+    windows.push({ label, startsAt, endsAt });
+  }
+
+  return { ok: true, value: windows };
+}

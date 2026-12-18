@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@netsh/miti@0.1.1'

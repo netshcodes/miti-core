@@ -1,0 +1,183 @@
+# @netsh/miti-core
+
+Nepali calendar metadata for [`@netsh/miti`](https://www.npmjs.com/package/@netsh/miti):
+public holidays, festival records, panchang overrides, tithi lookup and
+per-day metadata. All BS/AD conversion comes from `@netsh/miti`; this package
+adds no date math of its own.
+
+> **Status:** the astronomical tithi calculator is **not implemented**.
+> `getTithiForBsDate` only returns a value when a curated panchang override
+> exists; otherwise it throws
+> `MitiCoreError("TITHI_CALCULATION_NOT_IMPLEMENTED")`. The 2083 BS holiday
+> file is an empty placeholder awaiting curation against the Nepal Rajpatra
+> notice, so nothing in this package is official holiday truth yet.
+
+## Installation
+
+```bash
+pnpm add @netsh/miti-core
+```
+
+```bash
+npm install @netsh/miti-core
+```
+
+## Quick start
+
+```ts
+import {
+  getDayMetadata,
+  getHolidaysForBsYear,
+  getTithiForBsDate,
+  MitiCoreError,
+} from "@netsh/miti-core";
+
+const holidays = getHolidaysForBsYear(2083);
+// [] until data/holidays/2083.json is curated - a missing year is normal.
+
+const day = getDayMetadata({ year: 2083, month: 9, day: 1 });
+// {
+//   festivals: [], holidays: [], isHoliday: false,
+//   source: "miti-core", verified: true
+// }  // tithi is omitted while the calculator is unimplemented
+
+try {
+  getTithiForBsDate({ year: 2083, month: 9, day: 1 });
+} catch (error) {
+  if (error instanceof MitiCoreError) {
+    console.error(error.code); // "TITHI_CALCULATION_NOT_IMPLEMENTED"
+  }
+}
+```
+
+## API
+
+### Day metadata
+
+- `getDayMetadata(bsDate: BsDate, deps?: DayMetadataDeps): DayMetadata`
+  aggregates holidays, festivals and tithi for one BS day.
+  - `isHoliday` is true when a public holiday record (or a festival with
+    category `publicHoliday`) falls on the day.
+  - `source` is always `"miti-core"`.
+  - `verified` is true only when every contributing holiday and festival
+    record is verified (vacuously true with no records).
+  - A missing tithi is a normal state: the not-implemented calculator seam is
+    swallowed, any other error propagates.
+- `DayMetadata` is
+  `{ tithi?: TithiInfo; festivals: readonly FestivalRecord[]; holidays: readonly HolidayRecord[]; isHoliday: boolean; source: string; verified: boolean }`.
+- `defaultDayMetadataDeps` and `emptyFestivalLoader` provide the bundled
+  defaults; inject `DayMetadataDeps` to supply your own loaders/calculator.
+
+### Holidays
+
+- `getHolidaysForBsYear(bsYear: number, loader?: HolidayLoader): readonly HolidayRecord[]`
+  returns curated holidays. A missing year returns an empty readonly array;
+  malformed data throws `MitiCoreError`.
+- `parseHolidayYearData(input: unknown): HolidayDataParseResult` validates
+  raw JSON and returns either `{ ok: true, value }` or `{ ok: false, error }`
+  with a JSON path on the error.
+- `isHolidayYearData(value: unknown): value is HolidayYearData` is the
+  verifying type guard behind the parser.
+- `bundledHolidayLoader` resolves `data/holidays/<bsYear>.json` through the
+  package's import map.
+- `HolidayLoader` is `(bsYear) => { kind: "missing" } | { kind: "available", data: unknown }`.
+
+### Tithi / panchang
+
+- `getTithiForBsDate(bsDate: BsDate, options?: TithiLookupOptions): TithiInfo`
+  returns a curated override when `data/panchang/<bsYear>.json` has a record
+  for the date; otherwise it delegates to the injected `TithiCalculator`.
+- `TithiCalculator` is the astronomical-calculation seam:
+  `{ calculate(bsDate: BsDate): TithiInfo }`. The bundled
+  `astronomicalTithiCalculator` is a documented TODO that throws
+  `MitiCoreError("TITHI_CALCULATION_NOT_IMPLEMENTED")` - no formulas or
+  made-up tithi values are shipped.
+- `parsePanchangYearData` / `isPanchangYearData` validate the override files;
+  `bundledPanchangLoader` and `defaultTithiLookupOptions` are the defaults.
+
+### Errors
+
+`MitiCoreError` extends `Error` with `code` and an optional JSON `path`:
+
+- `INVALID_BS_DATE` - the input BS date is not supported by `@netsh/miti`.
+- `INVALID_HOLIDAY_DATA` - a holiday file failed validation.
+- `INVALID_PANCHANG_DATA` - a panchang file failed validation.
+- `TITHI_CALCULATION_NOT_IMPLEMENTED` - no override exists and the
+  astronomical calculator is still a TODO.
+
+## Data files
+
+```text
+data/
+├── holidays/
+│   ├── README.md        # schema + curation rules
+│   └── 2083.json        # empty placeholder, verified: false
+└── panchang/
+    └── 2083.json        # empty override map, verified: false
+```
+
+`data/holidays/<bsYear>.json`:
+
+```json
+{
+  "version": 1,
+  "bsYear": 2083,
+  "source": "Government of Nepal / Ministry of Home Affairs - Nepal Rajpatra (pending curation)",
+  "generatedAt": "2026-12-16",
+  "verified": false,
+  "holidays": []
+}
+```
+
+Each holiday entry is
+`{ bsDate, nameEn, nameNe, category: "publicHoliday", description?, verified }`.
+`data/panchang/<bsYear>.json` carries `version`, `bsYear`, `source`,
+`generatedAt`, `verified` and `records` shaped like `PanchangRecord`
+(`bsDate`, `tithi`, `paksha`, optional `nakshatra`, `yoga`, `karana`, `rashi`,
+`sunrise`, `sunset`, `suvaSait`).
+
+Every BS date is validated by round-tripping through `@netsh/miti`'s
+`safeBsToAd`; the package performs no `Date` math beyond that library.
+
+## Curation rules
+
+Full detail lives in [`data/holidays/README.md`](./data/holidays/README.md).
+
+1. Official Government of Nepal / Ministry of Home Affairs notice in the
+   Nepal Rajpatra is the primary source.
+2. NepalHRM and Pradhan & Associates scope notes are cross-checks (national,
+   Kathmandu Valley, hill/Tarai, women, community, floating Eid dates).
+3. Community datasets (`S4NKALP/nepali-calendar-api`,
+   `casualsnek/npEventsAPI`, `the-value-crew/nepali-calendar-api`) are for
+   cross-checking or historical backfill only - never legal holiday truth.
+4. Never fabricate dates or names. An empty file with `verified: false` is the
+   correct state while curation is pending.
+
+## Data sources and maintenance schedule
+
+Official public holiday source:
+[`https://moha.gov.np/en/page/holidays`](https://moha.gov.np/en/page/holidays)
+(Ministry of Home Affairs holiday notices). Curated yearly JSON files in
+`data/holidays/<bsYear>.json` mirror those notices for `@netsh/miti-core`, and
+the `miti` app caches them locally in SQLite (`expo-sqlite`).
+
+| Layer | Update when |
+| --- | --- |
+| Annual holidays (`data/holidays/<bsYear>.json`) | Check [`https://moha.gov.np/en/page/holidays`](https://moha.gov.np/en/page/holidays) around Falgun before each new Bikram Sambat year starts, and apply mid-year government amendments when notices are issued. |
+| Tithi and festival metadata (`@netsh/miti-core`) | Recompute or regenerate after changes to astronomy calculation logic, override tables (`data/panchang/<bsYear>.json`), or yearly calendar data. |
+| Core Bikram Sambat and Gregorian conversion (`@netsh/miti`) | Only when expanding the supported BS year range or fixing conversion rules. |
+| App and widget runtime (`miti`, `MitiWidget`) | When changing calendar sync, App Group snapshot keys (`miti_widget_snapshot_v1`), or widget UI layout. |
+| Optional cloud sync and rates (`Supabase`, external market feeds) | When schema, auth flows, or rate adapters change. |
+
+## Development
+
+```bash
+pnpm install
+pnpm verify
+```
+
+`pnpm verify` runs `tsc --noEmit`, `vitest run` and `tsdown`.
+
+## License
+
+MIT

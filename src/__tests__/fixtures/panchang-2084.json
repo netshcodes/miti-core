@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "bsYear": 2084,
+  "source": "Fixture data for tests - not official",
+  "generatedAt": "2026-12-16",
+  "verified": true,
+  "records": [
+    {
+      "bsDate": { "year": 2084, "month": 1, "day": 1 },
+      "tithi": "Fixture Tithi",
+      "paksha": "shukla",
+      "nakshatra": "Fixture Nakshatra"
+    }
+  ]
+}

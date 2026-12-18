@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "bsYear": 2084,
+  "source": "Fixture data for tests - not official",
+  "generatedAt": "2026-12-16",
+  "verified": false,
+  "holidays": [
+    {
+      "bsDate": { "year": 2084, "month": 13, "day": 1 },
+      "nameEn": "Fixture Holiday A",
+      "nameNe": "परीक्षण बिदा क",
+      "category": "publicHoliday",
+      "verified": true
+    }
+  ]
+}
