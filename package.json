@@ -1,6 +1,6 @@
 {
   "name": "@netsh/miti-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Nepali calendar metadata for @netsh/miti: holidays, festivals, tithi and aggregated day metadata.",
   "license": "MIT",
   "type": "module",
