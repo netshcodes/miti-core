@@ -1,0 +1,343 @@
+{
+  "source": "DrikPanchang day panchang for Kathmandu, Nepal (geoname-id 1283240)",
+  "url": "https://www.drikpanchang.com/panchang/day-panchang.html?geoname-id=1283240",
+  "fetchedAt": "2026-12-17",
+  "note": "tithi is the udaya tithi prevailing at sunrise; times are Asia/Kathmandu (UTC+5:45); null means no value within the panchang day",
+  "entries": [
+    {
+      "adDate": "2026-04-14",
+      "sunrise": "05:40",
+      "tithi": "Dwadashi, Krishna",
+      "tithiEnds": "12:27",
+      "nextTithi": "Trayodashi, Krishna"
+    },
+    {
+      "adDate": "2026-04-24",
+      "sunrise": "05:31",
+      "tithi": "Ashtami, Shukla",
+      "tithiEnds": "07:36",
+      "nextTithi": "Navami, Shukla"
+    },
+    {
+      "adDate": "2026-05-04",
+      "sunrise": "05:22",
+      "tithi": "Tritiya, Krishna",
+      "tithiEnds": null,
+      "nextTithi": null
+    },
+    {
+      "adDate": "2026-05-14",
+      "sunrise": "05:15",
+      "tithi": "Dwadashi, Krishna",
+      "tithiEnds": "11:35",
+      "nextTithi": "Trayodashi, Krishna"
+    },
+    {
+      "adDate": "2026-05-24",
+      "sunrise": "05:11",
+      "tithi": "Navami, Shukla",
+      "tithiEnds": "04:45",
+      "nextTithi": "Dashami, Shukla"
+    },
+    {
+      "adDate": "2026-06-03",
+      "sunrise": "05:08",
+      "tithi": "Tritiya, Krishna",
+      "tithiEnds": "09:36",
+      "nextTithi": "Chaturthi, Krishna"
+    },
+    {
+      "adDate": "2026-06-13",
+      "sunrise": "05:08",
+      "tithi": "Trayodashi, Krishna",
+      "tithiEnds": "04:22",
+      "nextTithi": "Chaturdashi, Krishna"
+    },
+    {
+      "adDate": "2026-06-23",
+      "sunrise": "05:09",
+      "tithi": "Navami, Shukla",
+      "tithiEnds": "04:54",
+      "nextTithi": "Dashami, Shukla"
+    },
+    {
+      "adDate": "2026-07-03",
+      "sunrise": "05:12",
+      "tithi": "Tritiya, Krishna",
+      "tithiEnds": "11:35",
+      "nextTithi": "Chaturthi, Krishna"
+    },
+    {
+      "adDate": "2026-07-13",
+      "sunrise": "05:17",
+      "tithi": "Chaturdashi, Krishna",
+      "tithiEnds": "07:04",
+      "nextTithi": "Amavasya"
+    },
+    {
+      "adDate": "2026-07-23",
+      "sunrise": "05:22",
+      "tithi": "Navami, Shukla",
+      "tithiEnds": "07:18",
+      "nextTithi": "Dashami, Shukla"
+    },
+    {
+      "adDate": "2026-08-02",
+      "sunrise": "05:27",
+      "tithi": "Chaturthi, Krishna",
+      "tithiEnds": "11:30",
+      "nextTithi": "Panchami, Krishna"
+    },
+    {
+      "adDate": "2026-08-12",
+      "sunrise": "05:32",
+      "tithi": "Amavasya",
+      "tithiEnds": "11:21",
+      "nextTithi": "Pratipada, Shukla"
+    },
+    {
+      "adDate": "2026-08-22",
+      "sunrise": "05:38",
+      "tithi": "Dashami, Shukla",
+      "tithiEnds": "02:15",
+      "nextTithi": "Ekadashi, Shukla"
+    },
+    {
+      "adDate": "2026-09-01",
+      "sunrise": "05:42",
+      "tithi": "Chaturthi, Krishna",
+      "tithiEnds": "07:56",
+      "nextTithi": "Panchami, Krishna"
+    },
+    {
+      "adDate": "2026-09-11",
+      "sunrise": "05:47",
+      "tithi": "Amavasya",
+      "tithiEnds": "09:11",
+      "nextTithi": "Pratipada, Shukla"
+    },
+    {
+      "adDate": "2026-09-21",
+      "sunrise": "05:52",
+      "tithi": "Dashami, Shukla",
+      "tithiEnds": "08:15",
+      "nextTithi": "Ekadashi, Shukla"
+    },
+    {
+      "adDate": "2026-10-01",
+      "sunrise": "05:56",
+      "tithi": "Panchami, Krishna",
+      "tithiEnds": "12:50",
+      "nextTithi": "Shashthi, Krishna"
+    },
+    {
+      "adDate": "2026-10-11",
+      "sunrise": "06:01",
+      "tithi": "Pratipada, Shukla",
+      "tithiEnds": "09:45",
+      "nextTithi": "Dwitiya, Shukla"
+    },
+    {
+      "adDate": "2026-10-21",
+      "sunrise": "06:07",
+      "tithi": "Dashami, Shukla",
+      "tithiEnds": "02:26",
+      "nextTithi": "Ekadashi, Shukla"
+    },
+    {
+      "adDate": "2026-10-31",
+      "sunrise": "06:14",
+      "tithi": "Shashthi, Krishna",
+      "tithiEnds": "05:12",
+      "nextTithi": "Saptami, Krishna"
+    },
+    {
+      "adDate": "2026-11-10",
+      "sunrise": "06:21",
+      "tithi": "Pratipada, Shukla",
+      "tithiEnds": "02:15",
+      "nextTithi": "Dwitiya, Shukla"
+    },
+    {
+      "adDate": "2026-11-20",
+      "sunrise": "06:28",
+      "tithi": "Dashami, Shukla",
+      "tithiEnds": "07:30",
+      "nextTithi": "Ekadashi, Shukla"
+    },
+    {
+      "adDate": "2026-11-30",
+      "sunrise": "06:36",
+      "tithi": "Saptami, Krishna",
+      "tithiEnds": "12:26",
+      "nextTithi": "Ashtami, Krishna"
+    },
+    {
+      "adDate": "2026-12-10",
+      "sunrise": "06:43",
+      "tithi": "Pratipada, Shukla",
+      "tithiEnds": "09:00",
+      "nextTithi": "Dwitiya, Shukla"
+    },
+    {
+      "adDate": "2026-12-20",
+      "sunrise": "06:50",
+      "tithi": "Ekadashi, Shukla",
+      "tithiEnds": "08:29",
+      "nextTithi": "Dwadashi, Shukla"
+    },
+    {
+      "adDate": "2026-12-30",
+      "sunrise": "06:54",
+      "tithi": "Saptami, Krishna",
+      "tithiEnds": "12:51",
+      "nextTithi": "Ashtami, Krishna"
+    },
+    {
+      "adDate": "2027-01-09",
+      "sunrise": "06:56",
+      "tithi": "Dwitiya, Shukla",
+      "tithiEnds": null,
+      "nextTithi": null
+    },
+    {
+      "adDate": "2027-01-19",
+      "sunrise": "06:55",
+      "tithi": "Ekadashi",
+      "tithiEnds": "08:04",
+      "nextTithi": "Trayodashi"
+    },
+    {
+      "adDate": "2027-01-29",
+      "sunrise": "06:52",
+      "tithi": "Ashtami, Krishna",
+      "tithiEnds": "05:12",
+      "nextTithi": "Navami, Krishna"
+    },
+    {
+      "adDate": "2027-02-08",
+      "sunrise": "06:47",
+      "tithi": "Dwitiya, Shukla",
+      "tithiEnds": "01:21",
+      "nextTithi": "Tritiya, Shukla"
+    },
+    {
+      "adDate": "2027-02-18",
+      "sunrise": "06:39",
+      "tithi": "Dwadashi, Shukla",
+      "tithiEnds": "02:42",
+      "nextTithi": "Trayodashi, Shukla"
+    },
+    {
+      "adDate": "2027-02-28",
+      "sunrise": "06:30",
+      "tithi": "Ashtami, Krishna",
+      "tithiEnds": "12:01",
+      "nextTithi": "Navami, Krishna"
+    },
+    {
+      "adDate": "2027-03-10",
+      "sunrise": "06:19",
+      "tithi": "Dwitiya, Shukla",
+      "tithiEnds": "04:07",
+      "nextTithi": "Tritiya, Shukla"
+    },
+    {
+      "adDate": "2027-03-20",
+      "sunrise": "06:08",
+      "tithi": "Trayodashi, Shukla",
+      "tithiEnds": "09:00",
+      "nextTithi": "Chaturdashi, Shukla"
+    },
+    {
+      "adDate": "2027-03-30",
+      "sunrise": "05:57",
+      "tithi": "Ashtami, Krishna",
+      "tithiEnds": "07:54",
+      "nextTithi": "Navami, Krishna"
+    },
+    {
+      "adDate": "2027-04-09",
+      "sunrise": "05:46",
+      "tithi": "Tritiya, Shukla",
+      "tithiEnds": "01:46",
+      "nextTithi": "Chaturthi, Shukla"
+    },
+    {
+      "adDate": "2027-01-31",
+      "sunrise": "06:51",
+      "tithi": "Dashami, Krishna",
+      "tithiEnds": null,
+      "nextTithi": null
+    },
+    {
+      "adDate": "2026-10-17",
+      "sunrise": "06:05",
+      "tithi": "Shashthi, Shukla",
+      "tithiEnds": "06:09",
+      "nextTithi": "Saptami, Shukla"
+    },
+    {
+      "adDate": "2026-12-09",
+      "sunrise": "06:43",
+      "tithi": "Pratipada, Shukla",
+      "tithiEnds": null,
+      "nextTithi": null
+    },
+    {
+      "adDate": "2026-11-18",
+      "sunrise": "06:27",
+      "tithi": "Navami, Shukla",
+      "tithiEnds": null,
+      "nextTithi": null
+    },
+    {
+      "adDate": "2027-04-06",
+      "sunrise": "05:49",
+      "tithi": "Chaturdashi, Krishna",
+      "tithiEnds": "05:55",
+      "nextTithi": "Pratipada"
+    },
+    {
+      "adDate": "2026-05-23",
+      "sunrise": "05:11",
+      "tithi": "Saptami, Shukla",
+      "tithiEnds": "05:19",
+      "nextTithi": "Navami"
+    },
+    {
+      "adDate": "2026-07-22",
+      "sunrise": "05:21",
+      "tithi": "Ashtami, Shukla",
+      "tithiEnds": "05:31",
+      "nextTithi": "Navami, Shukla"
+    },
+    {
+      "adDate": "2026-10-04",
+      "sunrise": "05:58",
+      "tithi": "Ashtami, Krishna",
+      "tithiEnds": "06:06",
+      "nextTithi": "Dashami"
+    },
+    {
+      "adDate": "2027-04-05",
+      "sunrise": "05:50",
+      "tithi": "Chaturdashi, Krishna",
+      "tithiEnds": null,
+      "nextTithi": null
+    },
+    {
+      "adDate": "2027-04-07",
+      "sunrise": "05:48",
+      "tithi": "Pratipada, Shukla",
+      "tithiEnds": "04:43",
+      "nextTithi": "Dwitiya, Shukla"
+    },
+    {
+      "adDate": "2026-12-16",
+      "sunrise": "06:47",
+      "tithi": "Saptami, Shukla",
+      "tithiEnds": null
+    }
+  ]
+}

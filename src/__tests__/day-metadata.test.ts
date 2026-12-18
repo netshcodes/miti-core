@@ -30,7 +30,7 @@ function fixtureDeps(): DayMetadataDeps {
 }
 
 describe("getDayMetadata", () => {
-  it("aggregates holidays and festivals and omits an unavailable tithi", () => {
+  it("aggregates holidays and festivals and computes the tithi", () => {
     const metadata = getDayMetadata(
       { year: 2084, month: 1, day: 1 },
       fixtureDeps(),
@@ -41,8 +41,8 @@ describe("getDayMetadata", () => {
     expect(metadata.isHoliday).toBe(true);
     expect(metadata.source).toBe("miti-core");
     expect(metadata.verified).toBe(true);
-    expect(metadata.tithi).toBeUndefined();
-    expect("tithi" in metadata).toBe(false);
+    expect(metadata.tithi?.tithiNumber).toBeGreaterThanOrEqual(1);
+    expect(metadata.tithi?.tithiNumber).toBeLessThanOrEqual(30);
   });
 
   it("keeps isHoliday false for a day without holiday or festival records", () => {
@@ -80,7 +80,7 @@ describe("getDayMetadata", () => {
     expect(metadata.tithi?.tithi).toBe("Fixture Tithi");
   });
 
-  it("uses bundled defaults without throwing on the tithi seam", () => {
+  it("uses bundled defaults and computes the tithi", () => {
     const metadata = getDayMetadata(
       { year: 2083, month: 9, day: 1 },
       defaultDayMetadataDeps,
@@ -90,6 +90,6 @@ describe("getDayMetadata", () => {
     expect(metadata.festivals).toEqual([]);
     expect(metadata.isHoliday).toBe(false);
     expect(metadata.source).toBe("miti-core");
-    expect(metadata.tithi).toBeUndefined();
+    expect(metadata.tithi?.tithiNumber).toBe(7);
   });
 });

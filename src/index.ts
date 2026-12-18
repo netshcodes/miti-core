@@ -40,3 +40,24 @@ export type {
   SuvaSaitWindow,
   TithiInfo,
 } from "./types.js";
+export {
+  KATHMANDU_OBSERVER,
+  TITHI_NAMES,
+  astronomicalTithiForBsDate,
+  kathmanduSunrise,
+  lunarElongation,
+  tithiInfoAt,
+  tithiInfoForNumber,
+  tithiNumberAt,
+  tithiNumberFromElongation,
+  type KathmanduObserver,
+  type Paksha,
+  type TithiName,
+} from "./tithi.js";
+export {
+  bundledTithiOverrides,
+  getTithiOverride,
+  parseTithiOverrides,
+  type TithiOverride,
+  type TithiOverrideData,
+} from "./tithi-overrides.js";

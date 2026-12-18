@@ -18,6 +18,8 @@ export interface SuvaSaitWindow {
 export interface TithiInfo {
   readonly tithi: string;
   readonly paksha: string;
+  readonly tithiNumber?: number;
+  readonly tithiNe?: string;
   readonly nakshatra?: string;
   readonly yoga?: string;
   readonly karana?: string;

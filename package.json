@@ -48,7 +48,8 @@
     "verify": "pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@netsh/miti": "0.1.1"
+    "@netsh/miti": "0.1.1",
+    "astronomy-engine": "^2.1.19"
   },
   "devDependencies": {
     "tsdown": "0.23.10",

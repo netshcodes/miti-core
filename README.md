@@ -5,12 +5,13 @@ public holidays, festival records, panchang overrides, tithi lookup and
 per-day metadata. All BS/AD conversion comes from `@netsh/miti`; this package
 adds no date math of its own.
 
-> **Status:** the astronomical tithi calculator is **not implemented**.
-> `getTithiForBsDate` only returns a value when a curated panchang override
-> exists; otherwise it throws
-> `MitiCoreError("TITHI_CALCULATION_NOT_IMPLEMENTED")`. The 2083 BS holiday
-> file is an empty placeholder awaiting curation against the Nepal Rajpatra
-> notice, so nothing in this package is official holiday truth yet.
+> **Status:** the astronomical tithi calculator is implemented with
+> `astronomy-engine`. Tithi is the Moon-Sun elongation at Kathmandu sunrise
+> (udaya tithi), validated against DrikPanchang reference dates, with
+> `data/overrides/tithi.json` for manual boundary-day corrections. The 2083 BS
+> holiday file is still an empty placeholder awaiting curation against the
+> Nepal Rajpatra notice, so nothing in this package is official holiday truth
+> yet.
 
 ## Installation
 
@@ -29,7 +30,6 @@ import {
   getDayMetadata,
   getHolidaysForBsYear,
   getTithiForBsDate,
-  MitiCoreError,
 } from "@netsh/miti-core";
 
 const holidays = getHolidaysForBsYear(2083);
@@ -38,16 +38,12 @@ const holidays = getHolidaysForBsYear(2083);
 const day = getDayMetadata({ year: 2083, month: 9, day: 1 });
 // {
 //   festivals: [], holidays: [], isHoliday: false,
-//   source: "miti-core", verified: true
-// }  // tithi is omitted while the calculator is unimplemented
+//   source: "miti-core", verified: true,
+//   tithi: { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी" }
+// }
 
-try {
-  getTithiForBsDate({ year: 2083, month: 9, day: 1 });
-} catch (error) {
-  if (error instanceof MitiCoreError) {
-    console.error(error.code); // "TITHI_CALCULATION_NOT_IMPLEMENTED"
-  }
-}
+const tithi = getTithiForBsDate({ year: 2083, month: 9, day: 1 });
+// { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी" }
 ```
 
 ## API
@@ -61,8 +57,9 @@ try {
   - `source` is always `"miti-core"`.
   - `verified` is true only when every contributing holiday and festival
     record is verified (vacuously true with no records).
-  - A missing tithi is a normal state: the not-implemented calculator seam is
-    swallowed, any other error propagates.
+  - A missing tithi is a normal state: a calculator error with code
+    `TITHI_CALCULATION_NOT_IMPLEMENTED` is swallowed, any other error
+    propagates.
 - `DayMetadata` is
   `{ tithi?: TithiInfo; festivals: readonly FestivalRecord[]; holidays: readonly HolidayRecord[]; isHoliday: boolean; source: string; verified: boolean }`.
 - `defaultDayMetadataDeps` and `emptyFestivalLoader` provide the bundled
@@ -89,11 +86,39 @@ try {
   for the date; otherwise it delegates to the injected `TithiCalculator`.
 - `TithiCalculator` is the astronomical-calculation seam:
   `{ calculate(bsDate: BsDate): TithiInfo }`. The bundled
-  `astronomicalTithiCalculator` is a documented TODO that throws
-  `MitiCoreError("TITHI_CALCULATION_NOT_IMPLEMENTED")` - no formulas or
-  made-up tithi values are shipped.
+  `astronomicalTithiCalculator` first consults `data/overrides/tithi.json`,
+  then computes the udaya tithi at Kathmandu sunrise.
+- `kathmanduSunrise(adDate: AdDate): Date` returns the sunrise instant for
+  Kathmandu (`27.7172°N, 85.3240°E`, 1400 m) as an explicit UTC `Date`;
+  `lunarElongation(instant)` is the Moon minus Sun ecliptic longitude in
+  degrees; `tithiNumberFromElongation(elongation)` maps a 12° sector to tithi
+  number 1-30.
+- `TITHI_NAMES` is the 30-entry table with English and Nepali labels and
+  paksha; `tithiInfoForNumber(n)` and `tithiInfoAt(instant)` return
+  `TithiInfo` for a number or an instant.
+- `parseTithiOverrides` / `getTithiOverride` / `resolveTithi` validate and
+  apply the manual override map; `bundledTithiOverrides` is the default data.
 - `parsePanchangYearData` / `isPanchangYearData` validate the override files;
   `bundledPanchangLoader` and `defaultTithiLookupOptions` are the defaults.
+
+Tithi conventions:
+
+- The tithi of a day is the udaya tithi, the one prevailing at sunrise. The
+  index is `floor(elongation / 12) + 1`, 1-15 for Shukla Paksha and 16-30 for
+  Krishna Paksha.
+- Sunrise is computed by `astronomy-engine` for the upper limb of the Sun with
+  standard atmospheric refraction and horizon dip for 1400 m elevation. All
+  time math anchors to explicit UTC instants derived from Kathmandu local
+  midnight (UTC+5:45), never the host device timezone.
+- Ayanamsa does not affect tithi. The elongation is a difference of Moon and
+  Sun longitudes, so any ayanamsa shifts both equally and cancels.
+- The computation is validated against 48 DrikPanchang Kathmandu reference
+  dates spread across BS 2083, including days where a tithi begins or ends
+  within minutes of sunrise and days with a skipped (kshaya) tithi. Sunrise
+  agrees with DrikPanchang within one minute (they round to whole minutes).
+- Boundary days are where panchang publishers can differ, by minutes. When a
+  notice disagrees with the computed value, pin it in
+  `data/overrides/tithi.json` with a reason instead of changing the formula.
 
 ### Errors
 
@@ -102,8 +127,9 @@ try {
 - `INVALID_BS_DATE` - the input BS date is not supported by `@netsh/miti`.
 - `INVALID_HOLIDAY_DATA` - a holiday file failed validation.
 - `INVALID_PANCHANG_DATA` - a panchang file failed validation.
-- `TITHI_CALCULATION_NOT_IMPLEMENTED` - no override exists and the
-  astronomical calculator is still a TODO.
+- `TITHI_CALCULATION_NOT_IMPLEMENTED` - thrown only by an injected
+  `TithiCalculator` that cannot compute a tithi. `getDayMetadata` treats it as
+  a missing tithi.
 
 ## Data files
 
@@ -112,6 +138,8 @@ data/
 ├── holidays/
 │   ├── README.md        # schema + curation rules
 │   └── 2083.json        # empty placeholder, verified: false
+├── overrides/
+│   └── tithi.json       # manual tithi corrections keyed by BS date
 └── panchang/
     └── 2083.json        # empty override map, verified: false
 ```
@@ -164,7 +192,7 @@ the `miti` app caches them locally in SQLite (`expo-sqlite`).
 | Layer | Update when |
 | --- | --- |
 | Annual holidays (`data/holidays/<bsYear>.json`) | Check [`https://moha.gov.np/en/page/holidays`](https://moha.gov.np/en/page/holidays) around Falgun before each new Bikram Sambat year starts, and apply mid-year government amendments when notices are issued. |
-| Tithi and festival metadata (`@netsh/miti-core`) | Recompute or regenerate after changes to astronomy calculation logic, override tables (`data/panchang/<bsYear>.json`), or yearly calendar data. |
+| Tithi and festival metadata (`@netsh/miti-core`) | Recompute or regenerate after changes to astronomy calculation logic, override tables (`data/panchang/<bsYear>.json`, `data/overrides/tithi.json`), or yearly calendar data. |
 | Core Bikram Sambat and Gregorian conversion (`@netsh/miti`) | Only when expanding the supported BS year range or fixing conversion rules. |
 | App and widget runtime (`miti`, `MitiWidget`) | When changing calendar sync, App Group snapshot keys (`miti_widget_snapshot_v1`), or widget UI layout. |
 | Optional cloud sync and rates (`Supabase`, external market feeds) | When schema, auth flows, or rate adapters change. |

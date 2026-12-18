@@ -5,6 +5,7 @@ import panchang2083Json from "../data/panchang/2083.json";
 import { isSameBsDate } from "./bs-date.js";
 import { memoizeByLoaderYear } from "./cache.js";
 import { MitiCoreError } from "./errors.js";
+import { resolveTithi } from "./tithi-overrides.js";
 import type { PanchangRecord, SuvaSaitWindow, TithiInfo } from "./types.js";
 import {
   fail,
@@ -36,8 +37,8 @@ export type PanchangLoader = (bsYear: number) => PanchangSource;
 /**
  * Seam for astronomical tithi computation. The tithi is the 12° segment of
  * the Moon–Sun angular separation evaluated at Kathmandu sunrise (UTC+5:45);
- * a real implementation needs an ephemeris and validation against Nepal
- * Panchanga Nirnayak Samiti tables. Nothing is approximated here.
+ * the default implementation uses astronomy-engine and can be overridden by
+ * `data/overrides/tithi.json` for boundary days.
  */
 export interface TithiCalculator {
   calculate(bsDate: BsDate): TithiInfo;
@@ -45,13 +46,7 @@ export interface TithiCalculator {
 
 export const astronomicalTithiCalculator: TithiCalculator = {
   calculate(bsDate: BsDate): TithiInfo {
-    void bsDate;
-    // TODO: compute floor(moonSunSeparation / 12) at Kathmandu sunrise once an
-    // ephemeris is selected and verified against official Panchanga tables.
-    throw new MitiCoreError(
-      "TITHI_CALCULATION_NOT_IMPLEMENTED",
-      "Astronomical tithi calculation is not implemented. Use a curated panchang override or inject a TithiCalculator.",
-    );
+    return resolveTithi(bsDate);
   },
 };
 
@@ -110,9 +105,9 @@ export function parsePanchangYearData(
 
 /**
  * Resolves the tithi for a BS date. A curated panchang override wins; when no
- * override exists the injected calculator runs. The default calculator throws
- * `MitiCoreError("TITHI_CALCULATION_NOT_IMPLEMENTED")` until the astronomy
- * seam is implemented.
+ * override exists the injected calculator runs. The default calculator
+ * computes the udaya tithi from Kathmandu sunrise with astronomy-engine,
+ * after consulting `data/overrides/tithi.json`.
  */
 export function getTithiForBsDate(
   bsDate: BsDate,

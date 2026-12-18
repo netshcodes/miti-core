@@ -24,15 +24,12 @@ function captureError(run: () => void): unknown {
 }
 
 describe("getTithiForBsDate", () => {
-  it("throws the typed not-implemented error when no override exists", () => {
-    const error = captureError(() =>
-      getTithiForBsDate({ year: 2083, month: 9, day: 1 }),
-    );
+  it("computes the udaya tithi when no override exists", () => {
+    const tithi = getTithiForBsDate({ year: 2083, month: 9, day: 1 });
 
-    expect(error).toBeInstanceOf(MitiCoreError);
-    if (error instanceof MitiCoreError) {
-      expect(error.code).toBe("TITHI_CALCULATION_NOT_IMPLEMENTED");
-    }
+    expect(tithi.tithi).toBe("Saptami");
+    expect(tithi.paksha).toBe("shukla");
+    expect(tithi.tithiNumber).toBe(7);
   });
 
   it("returns a curated panchang override when one matches", () => {
@@ -50,21 +47,16 @@ describe("getTithiForBsDate", () => {
     expect("bsDate" in tithi).toBe(false);
   });
 
-  it("falls back to the calculator for a missing year", () => {
-    const error = captureError(() =>
-      getTithiForBsDate(
-        { year: 2083, month: 9, day: 1 },
-        {
-          loader: () => ({ kind: "missing" }),
-          calculator: astronomicalTithiCalculator,
-        },
-      ),
+  it("computes the tithi from astronomy for a missing year", () => {
+    const tithi = getTithiForBsDate(
+      { year: 2083, month: 9, day: 1 },
+      {
+        loader: () => ({ kind: "missing" }),
+        calculator: astronomicalTithiCalculator,
+      },
     );
 
-    expect(error).toBeInstanceOf(MitiCoreError);
-    if (error instanceof MitiCoreError) {
-      expect(error.code).toBe("TITHI_CALCULATION_NOT_IMPLEMENTED");
-    }
+    expect(tithi.tithiNumber).toBe(7);
   });
 
   it("rejects an invalid BS date before consulting data", () => {
