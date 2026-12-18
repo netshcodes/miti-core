@@ -14,6 +14,17 @@
     "tithi",
     "typescript"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/netshcodes/miti-core.git"
+  },
+  "homepage": "https://github.com/netshcodes/miti-core#readme",
+  "bugs": {
+    "url": "https://github.com/netshcodes/miti-core/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
