@@ -75,8 +75,10 @@ describe("getHolidaysForBsYear", () => {
     expect(holidays).toHaveLength(2);
   });
 
-  it("returns no records for the bundled 2083 file until curation completes", () => {
-    expect(getHolidaysForBsYear(2083)).toEqual([]);
+  it("returns the curated 2083 Rajpatra holidays", () => {
+    const holidays = getHolidaysForBsYear(2083);
+    expect(holidays.length).toBeGreaterThan(0);
+    expect(holidays.every((holiday) => holiday.category === "publicHoliday")).toBe(true);
   });
 
   it("throws a typed error for malformed data", () => {

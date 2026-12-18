@@ -8,10 +8,9 @@ Nepali calendar metadata for [`@netsh/miti`](https://www.npmjs.com/package/@nets
 > `astronomy-engine`, and `data/panchang/2083.json` is generated (365 days,
 > `verified: false`). Tithi is the Moon-Sun elongation at Kathmandu sunrise
 > (udaya tithi), validated against DrikPanchang reference dates, with
-> `data/overrides/tithi.json` for manual boundary-day corrections. The 2083 BS
-> holiday file is still an empty placeholder awaiting curation against the
-> Nepal Rajpatra notice, so nothing in this package is official holiday truth
-> yet.
+> `data/overrides/tithi.json` for manual boundary-day corrections. Holiday
+> data for 2083 BS is transcribed from the Rajpatra notice (Khanda 75,
+> Sankhya 67, Bhag 5) and marked verified.
 
 ## Installation
 
@@ -35,7 +34,7 @@ import {
 } from "@netsh/miti-core";
 
 const holidays = getHolidaysForBsYear(2083);
-// [] until data/holidays/2083.json is curated. A missing year is normal.
+// 40 curated holidays from the Rajpatra notice.
 
 const day = getDayMetadata({ year: 2083, month: 9, day: 1 });
 // {
@@ -181,7 +180,7 @@ Tithi conventions:
 data/
 ├── holidays/
 │   ├── README.md        # schema + curation rules
-│   └── 2083.json        # empty placeholder, verified: false
+│   └── 2083.json        # 40 curated holidays, verified: true
 ├── overrides/
 │   └── tithi.json       # manual tithi corrections keyed by BS date
 └── panchang/
@@ -194,10 +193,18 @@ data/
 {
   "version": 1,
   "bsYear": 2083,
-  "source": "Government of Nepal / Ministry of Home Affairs - Nepal Rajpatra (pending curation)",
-  "generatedAt": "2026-12-16",
-  "verified": false,
-  "holidays": []
+  "source": "Government of Nepal / Ministry of Home Affairs - Nepal Rajpatra (Khanda 75, Sankhya 67, Bhag 5, 2082-11-18 BS)",
+  "generatedAt": "2026-12-17",
+  "verified": true,
+  "holidays": [
+    {
+      "bsDate": { "year": 2083, "month": 1, "day": 1 },
+      "nameEn": "Nepali New Year",
+      "nameNe": "नयाँ वर्ष",
+      "category": "publicHoliday",
+      "verified": true
+    }
+  ]
 }
 ```
 

@@ -1,8 +1,329 @@
 {
   "version": 1,
   "bsYear": 2083,
-  "source": "Government of Nepal / Ministry of Home Affairs - Nepal Rajpatra (pending curation)",
-  "generatedAt": "2026-12-16",
-  "verified": false,
-  "holidays": []
+  "source": "Government of Nepal / Ministry of Home Affairs - Nepal Rajpatra (Khanda 75, Sankhya 67, Bhag 5, 2082-11-18 BS)",
+  "generatedAt": "2026-12-17",
+  "verified": true,
+  "holidays": [
+    {
+      "bsDate": { "year": 2083, "month": 1, "day": 1 },
+      "nameEn": "Nepali New Year",
+      "nameNe": "नयाँ वर्ष",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Tuesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 1, "day": 18 },
+      "nameEn": "Chandi Purnima / Ubhauli / Buddha Jayanti / International Workers' Day",
+      "nameNe": "चण्डी पूर्णिमा (उभौली), बुद्ध जयन्ती तथा विश्व मजदुर दिवस",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday combining Kirat Ubhauli, Buddha Jayanti, and May Day (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 2, "day": 15 },
+      "nameEn": "Republic Day",
+      "nameNe": "गणतन्त्र दिवस",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 5, "day": 12 },
+      "nameEn": "Raksha Bandhan / Janai Purnima",
+      "nameNe": "रक्षाबन्धन",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 5, "day": 13 },
+      "nameEn": "Gai Jatra",
+      "nameNe": "गाईजात्रा",
+      "category": "publicHoliday",
+      "description": "Kathmandu Valley jatra holiday and nationwide holiday for Newar community (Saturday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 5, "day": 19 },
+      "nameEn": "Krishna Janmashtami / Gaura Parva",
+      "nameNe": "श्रीकृष्ण जन्माष्टमी / गौरा पर्व",
+      "category": "publicHoliday",
+      "description": "Nationwide Krishna Janmashtami; Gaura Parva also noted under section 2.2 (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 5, "day": 29 },
+      "nameEn": "Haritalika Teej",
+      "nameNe": "हरितालिका (तीज) व्रत",
+      "category": "publicHoliday",
+      "description": "For female civil servants only (Monday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 6, "day": 3 },
+      "nameEn": "Constitution Day (National Day)",
+      "nameNe": "संविधान दिवस (राष्ट्रिय दिवस)",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Saturday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 6, "day": 9 },
+      "nameEn": "Indra Jatra",
+      "nameNe": "इन्द्रजात्रा",
+      "category": "publicHoliday",
+      "description": "Kathmandu Valley jatra holiday only (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 6, "day": 18 },
+      "nameEn": "Jitiya Parva",
+      "nameNe": "जितिया पर्व",
+      "category": "publicHoliday",
+      "description": "For female civil servants observing Jitiya Parva only (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 6, "day": 25 },
+      "nameEn": "Ghatasthapana",
+      "nameNe": "घटस्थापना",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 6, "day": 31 },
+      "nameEn": "Dashain Holiday (Phulpati)",
+      "nameNe": "दशैं बिदा (फूलपाती)",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 1 of 7 (Saturday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 1 },
+      "nameEn": "Dashain Holiday (Maha Ashtami)",
+      "nameNe": "दशैं बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 2 of 7 (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 2 },
+      "nameEn": "Dashain Holiday (Maha Navami)",
+      "nameNe": "दशैं बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 3 of 7 (Monday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 3 },
+      "nameEn": "Dashain Holiday (Vijaya Dashami / Tika)",
+      "nameNe": "दशैं बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 4 of 7 (Tuesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 4 },
+      "nameEn": "Dashain Holiday (Ekadashi)",
+      "nameNe": "दशैं बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 5 of 7 (Wednesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 5 },
+      "nameEn": "Dashain Holiday",
+      "nameNe": "दशैं बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 6 of 7 (Thursday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 6 },
+      "nameEn": "Dashain Holiday (Dwadashi)",
+      "nameNe": "दशैं बिदा (द्वादशी)",
+      "category": "publicHoliday",
+      "description": "Nationwide Dashain holiday, day 7 of 7 (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 22 },
+      "nameEn": "Tihar Holiday (Laxmi Puja)",
+      "nameNe": "तिहार बिदा (लक्ष्मीपूजा)",
+      "category": "publicHoliday",
+      "description": "Nationwide Tihar holiday, day 1 of 5 (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 23 },
+      "nameEn": "Tihar Holiday",
+      "nameNe": "तिहार बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Tihar holiday, day 2 of 5 (Monday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 24 },
+      "nameEn": "Tihar Holiday",
+      "nameNe": "तिहार बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Tihar holiday, day 3 of 5 (Tuesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 25 },
+      "nameEn": "Tihar Holiday (Bhai Tika)",
+      "nameNe": "तिहार बिदा (भाइटिका)",
+      "category": "publicHoliday",
+      "description": "Nationwide Tihar holiday, day 4 of 5; Phalgunanda Jayanti also falls on this date for Kirat followers (Wednesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 26 },
+      "nameEn": "Tihar Holiday",
+      "nameNe": "तिहार बिदा",
+      "category": "publicHoliday",
+      "description": "Nationwide Tihar holiday, day 5 of 5 (Thursday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 7, "day": 29 },
+      "nameEn": "Chhath Parva",
+      "nameNe": "छठ पर्व",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 8, "day": 17 },
+      "nameEn": "International Day of Persons with Disabilities",
+      "nameNe": "अन्तर्राष्ट्रिय अपाङ्गता दिवस",
+      "category": "publicHoliday",
+      "description": "For employees with disabilities inside Nepal only (Thursday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 9, "day": 9 },
+      "nameEn": "Dhanya Purnima / Udhauli / Yomari Punhi / Jyapu Diwas",
+      "nameNe": "धान्य पूर्णिमा (उधौली पर्व, योमरी पुन्हि, ज्यापू दिवस)",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Thursday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 9, "day": 10 },
+      "nameEn": "Christmas Day",
+      "nameNe": "क्रिसमस डे",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday for Christian community (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 9, "day": 15 },
+      "nameEn": "Tamu Lhosar",
+      "nameNe": "तमू ल्होछार",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday; Dura Mhaipu Nakuma also noted for Dura community (Wednesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 9, "day": 27 },
+      "nameEn": "Prithvi Jayanti (National Unity Day)",
+      "nameNe": "पृथ्वी जयन्ती (राष्ट्रिय एकता दिवस)",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Monday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 10, "day": 1 },
+      "nameEn": "Maghi Parva / Maghe Sankranti",
+      "nameNe": "माघी पर्व / माघे सङ्क्रान्ति",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 10, "day": 16 },
+      "nameEn": "Martyrs' Day",
+      "nameNe": "सहिद दिवस",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Saturday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 10, "day": 24 },
+      "nameEn": "Sonam Lhosar",
+      "nameNe": "सोनम ल्होछार",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 10, "day": 28 },
+      "nameEn": "Basanta Panchami / Saraswati Puja",
+      "nameNe": "वसन्त पञ्चमी",
+      "category": "publicHoliday",
+      "description": "For educational institutions only (Thursday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 11, "day": 7 },
+      "nameEn": "National Democracy Day",
+      "nameNe": "राष्ट्रिय प्रजातन्त्र दिवस",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Friday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 11, "day": 22 },
+      "nameEn": "Maha Shivaratri",
+      "nameNe": "महाशिवरात्री",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Saturday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 11, "day": 24 },
+      "nameEn": "International Women's Day",
+      "nameNe": "अन्तर्राष्ट्रिय महिला दिवस",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Monday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 11, "day": 25 },
+      "nameEn": "Gyalpo Lhosar",
+      "nameNe": "ग्याल्पो ल्होसार",
+      "category": "publicHoliday",
+      "description": "Nationwide public holiday (Tuesday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 12, "day": 7 },
+      "nameEn": "Fagu Purnima (Holi - Hill & Mountain)",
+      "nameNe": "फागुपूर्णिमा",
+      "category": "publicHoliday",
+      "description": "For 56 Himalayan and hilly districts (Sunday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 12, "day": 8 },
+      "nameEn": "Fagu Purnima (Holi - Tarai)",
+      "nameNe": "फागुपूर्णिमा",
+      "category": "publicHoliday",
+      "description": "For designated Tarai districts (Monday).",
+      "verified": true
+    },
+    {
+      "bsDate": { "year": 2083, "month": 12, "day": 23 },
+      "nameEn": "Ghode Jatra",
+      "nameNe": "घोडेजात्रा",
+      "category": "publicHoliday",
+      "description": "Kathmandu Valley jatra holiday only (Tuesday).",
+      "verified": true
+    }
+  ]
 }
