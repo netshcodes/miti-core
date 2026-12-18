@@ -279,6 +279,8 @@ pnpm verify
 
 `pnpm verify` runs `tsc --noEmit`, `vitest run` and `tsdown`.
 
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which checks the tag against `package.json` and publishes to npm with trusted publishing.
+
 ## License
 
 MIT
