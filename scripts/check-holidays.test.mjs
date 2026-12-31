@@ -31,6 +31,19 @@ it.each([
   expect(api).toHaveBeenCalledTimes(calls);
 });
 
+it.each(["Public Holidays for 2084", "२०८४ सालको सार्वजनिक बिदा", "सार्वजनिक विदा २०८४"])(
+  "ignores unrelated dated links before %s",
+  (title) => {
+    const listing = `
+      <a href="/budget">Budget 2084</a><small>2083-12-01</small>
+      <a href="/holidays">${title}</a><small>2083-12-02</small>`;
+    expect(findNotice(listing, 2084)).toEqual({
+      url: "https://moha.gov.np/holidays",
+      date: "2083-12-02",
+    });
+  },
+);
+
 it("ignores navigation and prior years, and fails visibly on missing listings", () => {
   expect(findNotice(html, 2085)).toBeUndefined();
   expect(() => findNotice("<h1>Unavailable</h1>", 2084)).toThrow(/page format/);
@@ -52,4 +65,14 @@ it("skips previously reported years including closed issues", async () => {
   expect(api).toHaveBeenCalledTimes(1);
   expect(api.mock.calls[0][0]).toContain("state=all");
   expect(api.mock.calls[0].at(-1)).toContain("<!-- moha-holidays-2084 -->");
+});
+
+it("checks the last 21 days even when next year's calendar is unavailable", async () => {
+  const request = vi.fn(fetchPage);
+  const api = vi.fn();
+  for (const day of [9, 10, 30]) {
+    await checkHolidays({ year: 2090, month: 12, day }, request, api);
+  }
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(api).not.toHaveBeenCalled();
 });

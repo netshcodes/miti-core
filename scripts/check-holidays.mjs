@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { bsToAd, todayInNst } from "@netsh/miti";
+import { getDaysInBsMonth, todayInNst } from "@netsh/miti";
 
 const listing = "https://moha.gov.np/en/page/holidays";
 
@@ -11,7 +11,7 @@ export function findNotice(html, year) {
   for (const [, href, content, date] of html.matchAll(entries)) {
     const title = content.replace(/<[^>]*>/g, " ").replace(/[०-९]/g, digit => digit.charCodeAt(0) - 0x966);
     const match = title.match(/\b(20\d{2})\b/);
-    if (!match) continue;
+    if (!match || !/\bholidays?\b|[बव]िदा/i.test(title)) continue;
     recognized = true;
     if (Number(match[1]) !== year) continue;
 
@@ -28,16 +28,12 @@ function github(...args) {
   return execFileSync("gh", ["api", ...args], { encoding: "utf8" });
 }
 
-function dayNumber(bsDate) {
-  const { year, month, day } = bsToAd(bsDate);
-  return Date.UTC(year, month - 1, day) / 86400000;
-}
-
 export async function checkHolidays(today, fetchPage = fetch, api = github) {
-  const year = today.year + 1;
-  const daysLeft = dayNumber({ year, month: 1, day: 1 }) - dayNumber(today);
-  if (daysLeft > 21) return "Outside the three weeks before Nepali New Year. Skipping.";
+  if (today.month !== 12 || today.day <= getDaysInBsMonth(today.year, 12) - 21) {
+    return "Outside the three weeks before Nepali New Year. Skipping.";
+  }
 
+  const year = today.year + 1;
   const file = `data/holidays/${year}.json`;
   if (existsSync(file) && JSON.parse(readFileSync(file, "utf8")).verified === true) {
     return `${year} BS holidays already verified.`;
