@@ -6,6 +6,7 @@ import {
   fail,
   isNonEmptyString,
   isPlainObject,
+  isPositiveInteger,
   parseBsDate,
   parseYearEnvelope,
   type ParseResult,
@@ -62,6 +63,7 @@ export function parseHolidayYearData(
     code: "INVALID_HOLIDAY_DATA",
     entriesKey: "holidays",
     parseEntry: parseHolidayEntry,
+    bsDateOf: (holiday) => holiday.bsDate,
   });
   if (!parsed.ok) {
     return parsed;
@@ -73,12 +75,21 @@ export function parseHolidayYearData(
 
 /**
  * Returns the curated holidays for a BS year. Missing years return an empty
- * readonly array; malformed data throws a `MitiCoreError`.
+ * readonly array; a non-integer year or malformed data throws a
+ * `MitiCoreError`.
  */
 export function getHolidaysForBsYear(
   bsYear: number,
   loader: HolidayLoader = bundledHolidayLoader,
 ): readonly HolidayRecord[] {
+  if (!isPositiveInteger(bsYear)) {
+    throw new MitiCoreError(
+      "INVALID_HOLIDAY_DATA",
+      `$.bsYear: expected a positive integer, received ${String(bsYear)}`,
+      "$.bsYear",
+    );
+  }
+
   const source = loader(bsYear);
   if (source.kind === "missing") {
     return EMPTY_HOLIDAYS;

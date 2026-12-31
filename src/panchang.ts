@@ -5,7 +5,12 @@ import { BUNDLED_PANCHANG_FILES } from "./bundled-files.js";
 import { memoizeByLoaderYear } from "./cache.js";
 import { MitiCoreError } from "./errors.js";
 import { resolveTithi } from "./tithi-overrides.js";
-import type { PanchangRecord, SuvaSaitWindow, TithiInfo } from "./types.js";
+import type {
+  PanchangRecord,
+  ResolvedTithiInfo,
+  SuvaSaitWindow,
+  TithiInfo,
+} from "./types.js";
 import {
   fail,
   isNonEmptyString,
@@ -84,6 +89,7 @@ export function parsePanchangYearData(
     code: "INVALID_PANCHANG_DATA",
     entriesKey: "records",
     parseEntry: parsePanchangRecord,
+    bsDateOf: (record) => record.bsDate,
   });
   if (!parsed.ok) {
     return parsed;
@@ -98,11 +104,14 @@ export function parsePanchangYearData(
  * override exists the injected calculator runs. The default calculator
  * computes the udaya tithi from Kathmandu sunrise with astronomy-engine,
  * after consulting `data/overrides/tithi.json`.
+ *
+ * A tithi resolved from a panchang file carries that file's year-level
+ * `verified` flag; a computed tithi carries no provenance.
  */
 export function getTithiForBsDate(
   bsDate: BsDate,
   options: TithiLookupOptions = defaultTithiLookupOptions,
-): TithiInfo {
+): ResolvedTithiInfo {
   const ad = safeBsToAd(bsDate);
   if (!ad.ok) {
     throw new MitiCoreError(
@@ -125,7 +134,7 @@ export function getTithiForBsDate(
       isSameBsDate(record.bsDate, bsDate),
     );
     if (override !== undefined) {
-      return toTithiInfo(override);
+      return toTithiInfo(override, parsed.verified);
     }
   }
 
@@ -151,9 +160,12 @@ function parseLoadedPanchang(data: unknown, bsYear: number): PanchangYearData {
   return parsed.value;
 }
 
-function toTithiInfo(record: PanchangRecord): TithiInfo {
+function toTithiInfo(
+  record: PanchangRecord,
+  sourceVerified: boolean,
+): ResolvedTithiInfo {
   const { bsDate: _bsDate, ...info } = record;
-  return info;
+  return { ...info, verified: sourceVerified };
 }
 
 function parsePanchangRecord(

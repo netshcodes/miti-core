@@ -34,7 +34,7 @@ Bikram Sambat year. One file per BS year; a missing year is a normal state and
 | `generatedAt` | string | ISO 8601 date (`YYYY-MM-DD`) the file was curated. |
 | `verified` | boolean | `true` only when the whole file was checked against the primary source. |
 | `holidays` | array | May be empty while curation is pending. |
-| `holidays[].bsDate` | object | `{ year, month (1-12), day }`. Every date must be a valid BS date supported by `@netsh/miti` (`bsToAd` must succeed). |
+| `holidays[].bsDate` | object | `{ year, month (1-12), day }`. Every date must be a valid BS date supported by `@netsh/miti` (`bsToAd` must succeed), its `year` must equal the file `bsYear`, and each BS date may appear at most once per file. |
 | `holidays[].nameEn` | string | Non-empty English name. |
 | `holidays[].nameNe` | string | Non-empty Nepali name in Devanagari. |
 | `holidays[].category` | `"publicHoliday"` | Holiday files only carry government public holidays. Festivals and suva sait live in the festival layer. |

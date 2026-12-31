@@ -33,6 +33,15 @@ export interface PanchangRecord extends TithiInfo {
   readonly bsDate: BsDate;
 }
 
+/**
+ * Tithi metadata returned by a lookup. `verified` mirrors the year-level
+ * `verified` flag of the panchang file when the tithi came from curated
+ * panchang data; it is absent when a calculator computed the tithi.
+ */
+export interface ResolvedTithiInfo extends TithiInfo {
+  readonly verified?: boolean;
+}
+
 export interface FestivalRecord {
   readonly id: string;
   readonly bsDate: BsDate;
@@ -55,7 +64,7 @@ export interface HolidayRecord {
 }
 
 export interface DayMetadata {
-  readonly tithi?: TithiInfo;
+  readonly tithi?: ResolvedTithiInfo;
   readonly festivals: readonly FestivalRecord[];
   readonly holidays: readonly HolidayRecord[];
   readonly isHoliday: boolean;

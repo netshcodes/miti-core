@@ -96,13 +96,19 @@ export interface YearEnvelopeSpec<T> {
     path: string,
     source: string,
   ) => ParseResult<T>;
+  /**
+   * Optional accessor for the BS date stored in an entry. When provided, the
+   * envelope enforces that every date belongs to `bsYear` and that no BS date
+   * repeats within the file.
+   */
+  readonly bsDateOf?: (entry: T) => BsDate;
 }
 
 export function parseYearEnvelope<T>(
   input: unknown,
   spec: YearEnvelopeSpec<T>,
 ): ParseResult<YearEnvelope<T>> {
-  const { code, entriesKey, parseEntry } = spec;
+  const { code, entriesKey, parseEntry, bsDateOf } = spec;
 
   if (!isPlainObject(input)) {
     return fail(code, "$", "expected a JSON object");
@@ -140,10 +146,32 @@ export function parseYearEnvelope<T>(
 
   const entries: readonly unknown[] = entriesInput;
   const parsedEntries: T[] = [];
+  const firstIndexByBsDate = new Map<string, number>();
   for (const [index, entry] of entries.entries()) {
-    const parsed = parseEntry(entry, `$.${entriesKey}[${index}]`, source);
+    const path = `$.${entriesKey}[${index}]`;
+    const parsed = parseEntry(entry, path, source);
     if (!parsed.ok) {
       return parsed;
+    }
+    if (bsDateOf !== undefined) {
+      const bsDate = bsDateOf(parsed.value);
+      if (bsDate.year !== bsYear) {
+        return fail(
+          code,
+          `${path}.bsDate.year`,
+          `expected ${bsYear} to match the file's bsYear`,
+        );
+      }
+      const key = `${bsDate.year}-${bsDate.month}-${bsDate.day}`;
+      const firstIndex = firstIndexByBsDate.get(key);
+      if (firstIndex !== undefined) {
+        return fail(
+          code,
+          `${path}.bsDate`,
+          `duplicate BS date ${key}; first seen at $.${entriesKey}[${firstIndex}].bsDate`,
+        );
+      }
+      firstIndexByBsDate.set(key, index);
     }
     parsedEntries.push(parsed.value);
   }

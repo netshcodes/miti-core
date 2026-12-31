@@ -14,7 +14,11 @@ import {
   type PanchangLoader,
   type TithiCalculator,
 } from "./panchang.js";
-import type { DayMetadata, FestivalRecord, TithiInfo } from "./types.js";
+import type {
+  DayMetadata,
+  FestivalRecord,
+  ResolvedTithiInfo,
+} from "./types.js";
 
 /**
  * Injectable festival source. No bundled festival dataset ships yet, so the
@@ -48,7 +52,10 @@ const DAY_METADATA_SOURCE = "miti-core";
  * - `isHoliday` is true when a public holiday record or a public-holiday
  *   festival falls on the day.
  * - `verified` is true only when every contributing holiday and festival
- *   record is verified (with no records this is vacuously true).
+ *   record is verified and any tithi resolved from curated panchang data
+ *   comes from a file marked `verified: true` (with no records this is
+ *   vacuously true). A computed tithi carries no provenance and does not
+ *   affect the flag.
  * - A missing tithi is a normal state: the not-implemented calculator seam is
  *   swallowed, any other error propagates.
  */
@@ -72,7 +79,8 @@ export function getDayMetadata(
 
   const verified =
     holidays.every((holiday) => holiday.verified) &&
-    festivals.every((festival) => festival.verified);
+    festivals.every((festival) => festival.verified) &&
+    (tithi === undefined || tithi.verified !== false);
 
   return {
     festivals,
@@ -87,7 +95,7 @@ export function getDayMetadata(
 function resolveTithi(
   bsDate: BsDate,
   deps: DayMetadataDeps,
-): TithiInfo | undefined {
+): ResolvedTithiInfo | undefined {
   try {
     return getTithiForBsDate(bsDate, {
       loader: deps.panchangLoader,

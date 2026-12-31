@@ -37,6 +37,7 @@ export type {
   FestivalRecord,
   HolidayRecord,
   PanchangRecord,
+  ResolvedTithiInfo,
   SuvaSaitWindow,
   TithiInfo,
 } from "./types.js";

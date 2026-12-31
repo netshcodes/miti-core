@@ -10,6 +10,15 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tz:
+          - UTC
+          - Asia/Kathmandu
+          - America/Chicago
+    env:
+      TZ: ${{ matrix.tz }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

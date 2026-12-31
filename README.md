@@ -39,12 +39,12 @@ const holidays = getHolidaysForBsYear(2083);
 const day = getDayMetadata({ year: 2083, month: 9, day: 1 });
 // {
 //   festivals: [], holidays: [], isHoliday: false,
-//   source: "miti-core", verified: true,
-//   tithi: { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी" }
+//   source: "miti-core", verified: false,
+//   tithi: { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी", verified: false }
 // }
 
 const tithi = getTithiForBsDate({ year: 2083, month: 9, day: 1 });
-// { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी" }
+// { tithi: "Saptami", paksha: "shukla", tithiNumber: 7, tithiNe: "सप्तमी", verified: false }
 ```
 
 ## Using it without the miti app
@@ -64,7 +64,7 @@ Everything below is exported from the package root.
 | Prop | What it does |
 | --- | --- |
 | `getDayMetadata(bsDate: BsDate, deps?: DayMetadataDeps): DayMetadata` | Aggregates holidays, festivals and tithi for one BS day. |
-| `DayMetadata` | `{ tithi?: TithiInfo; festivals: readonly FestivalRecord[]; holidays: readonly HolidayRecord[]; isHoliday: boolean; source: string; verified: boolean }`. |
+| `DayMetadata` | `{ tithi?: ResolvedTithiInfo; festivals: readonly FestivalRecord[]; holidays: readonly HolidayRecord[]; isHoliday: boolean; source: string; verified: boolean }`. |
 | `DayMetadataDeps` | `{ holidayLoader; festivalLoader; panchangLoader; tithiCalculator }`. |
 | `defaultDayMetadataDeps` | The bundled default deps. |
 | `FestivalLoader`, `emptyFestivalLoader` | Festival source type and the empty default. |
@@ -75,7 +75,9 @@ Everything below is exported from the package root.
   category `publicHoliday`) falls on the day.
 - `source` is always `"miti-core"`.
 - `verified` is true only when every contributing holiday and festival
-  record is verified (vacuously true with no records).
+  record is verified and any tithi resolved from curated panchang data comes
+  from a file marked `verified: true` (vacuously true with no records). A
+  computed tithi carries no provenance and does not affect the flag.
 - A missing tithi is a normal state: a calculator error with code
   `TITHI_CALCULATION_NOT_IMPLEMENTED` is swallowed, any other error
   propagates.
@@ -84,7 +86,7 @@ Everything below is exported from the package root.
 
 | Prop | What it does |
 | --- | --- |
-| `getHolidaysForBsYear(bsYear: number, loader?: HolidayLoader): readonly HolidayRecord[]` | Returns curated holidays. A missing year returns an empty readonly array; malformed data throws `MitiCoreError`. |
+| `getHolidaysForBsYear(bsYear: number, loader?: HolidayLoader): readonly HolidayRecord[]` | Returns curated holidays. A missing year returns an empty readonly array; a non-integer year or malformed data throws `MitiCoreError`. |
 | `parseHolidayYearData(input: unknown): HolidayDataParseResult` | Validates raw JSON. Returns `{ ok: true, value }` or `{ ok: false, error }` with a JSON path on the error. |
 | `isHolidayYearData(value: unknown): value is HolidayYearData` | Verifying type guard behind the parser. |
 | `HolidayYearData` | `{ version: 1; bsYear; source; generatedAt; verified; holidays: readonly HolidayRecord[] }`. |
@@ -96,7 +98,7 @@ Everything below is exported from the package root.
 
 | Prop | What it does |
 | --- | --- |
-| `getTithiForBsDate(bsDate: BsDate, options?: TithiLookupOptions): TithiInfo` | Returns a curated override when `data/panchang/<bsYear>.json` has a record for the date; otherwise delegates to the injected `TithiCalculator`. |
+| `getTithiForBsDate(bsDate: BsDate, options?: TithiLookupOptions): ResolvedTithiInfo` | Returns a curated override when `data/panchang/<bsYear>.json` has a record for the date; otherwise delegates to the injected `TithiCalculator`. A panchang-sourced result carries the file's year-level `verified` flag. |
 | `TithiLookupOptions` | `{ loader; calculator }`. |
 | `defaultTithiLookupOptions` | The bundled default options. |
 | `TithiCalculator` | The astronomical-calculation seam, `{ calculate(bsDate: BsDate): TithiInfo }`. |
@@ -141,6 +143,7 @@ Everything below is exported from the package root.
 | `FestivalRecord` | `{ id; bsDate; nameEn; nameNe; category; description?; source; verified }`. |
 | `HolidayRecord` | `{ bsDate; nameEn; nameNe; category: "publicHoliday"; description?; source; verified }`. |
 | `PanchangRecord` | `TithiInfo` plus `bsDate`. |
+| `ResolvedTithiInfo` | `TithiInfo` plus optional `verified` provenance when the tithi came from a panchang file. |
 | `SuvaSaitWindow` | `{ label; startsAt; endsAt }`. |
 | `TithiInfo` | `{ tithi; paksha; tithiNumber?; tithiNe?; nakshatra?; yoga?; karana?; rashi?; sunrise?; sunset?; suvaSait? }`. |
 
@@ -170,7 +173,7 @@ Tithi conventions:
 | Code | When |
 | --- | --- |
 | `INVALID_BS_DATE` | The input BS date is not supported by `@netsh/miti`. |
-| `INVALID_HOLIDAY_DATA` | A holiday file fails validation. |
+| `INVALID_HOLIDAY_DATA` | A holiday file fails validation, or `getHolidaysForBsYear` receives a non-integer year. |
 | `INVALID_PANCHANG_DATA` | A panchang file fails validation. |
 | `TITHI_CALCULATION_NOT_IMPLEMENTED` | An injected `TithiCalculator` cannot compute a tithi. `getDayMetadata` treats it as a missing tithi. |
 
@@ -216,8 +219,11 @@ Each holiday entry is
 `sunrise`, `sunset`, `suvaSait`).
 
 Every BS date is validated by round-tripping through `@netsh/miti`'s
-`safeBsToAd`. Date arithmetic outside that library is limited to explicit UTC
-instants for Kathmandu sunrise and sunset.
+`safeBsToAd`. Each file also enforces that every record's `bsDate.year` equals
+its top-level `bsYear` and that no BS date repeats; violations are rejected
+with the JSON path of the offending record. Date arithmetic outside
+`@netsh/miti` is limited to explicit UTC instants for Kathmandu sunrise and
+sunset.
 
 ## Curation rules
 
@@ -277,7 +283,9 @@ pnpm install
 pnpm verify
 ```
 
-`pnpm verify` runs `tsc --noEmit`, `vitest run` and `tsdown`.
+`pnpm verify` runs `tsc --noEmit`, `vitest run`, `tsdown` and
+`npm pack --dry-run`. CI runs the same command under `UTC`, `Asia/Kathmandu`
+and `America/Chicago`.
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which checks the tag against `package.json` and publishes to npm with trusted publishing.
 

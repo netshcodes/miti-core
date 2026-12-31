@@ -80,6 +80,85 @@ describe("getDayMetadata", () => {
     expect(metadata.tithi?.tithi).toBe("Fixture Tithi");
   });
 
+  it("marks the day as a holiday when a public-holiday festival falls on it", () => {
+    const publicHolidayFestival: FestivalRecord = {
+      ...FESTIVAL,
+      id: "fixture-public-holiday-festival",
+      category: "publicHoliday",
+    };
+
+    const metadata = getDayMetadata(
+      { year: 2084, month: 1, day: 1 },
+      {
+        ...fixtureDeps(),
+        holidayLoader: () => ({ kind: "missing" }),
+        festivalLoader: () => [publicHolidayFestival],
+      },
+    );
+
+    expect(metadata.holidays).toEqual([]);
+    expect(metadata.festivals).toHaveLength(1);
+    expect(metadata.isHoliday).toBe(true);
+  });
+
+  it("keeps isHoliday false for a day with only a non-public festival", () => {
+    const metadata = getDayMetadata(
+      { year: 2084, month: 1, day: 1 },
+      {
+        ...fixtureDeps(),
+        holidayLoader: () => ({ kind: "missing" }),
+      },
+    );
+
+    expect(metadata.festivals).toHaveLength(1);
+    expect(metadata.isHoliday).toBe(false);
+  });
+
+  it("marks metadata unverified when the tithi comes from an unverified panchang file", () => {
+    const metadata = getDayMetadata(
+      { year: 2084, month: 1, day: 1 },
+      {
+        ...fixtureDeps(),
+        holidayLoader: () => ({ kind: "missing" }),
+        festivalLoader: () => [],
+        panchangLoader: () => ({
+          kind: "available",
+          data: { ...panchangFixture, verified: false },
+        }),
+      },
+    );
+
+    expect(metadata.tithi?.tithi).toBe("Fixture Tithi");
+    expect(metadata.tithi?.verified).toBe(false);
+    expect(metadata.verified).toBe(false);
+  });
+
+  it("keeps metadata verified when the panchang file is verified", () => {
+    const metadata = getDayMetadata(
+      { year: 2084, month: 1, day: 1 },
+      {
+        ...fixtureDeps(),
+        holidayLoader: () => ({ kind: "missing" }),
+        festivalLoader: () => [],
+        panchangLoader: () => ({ kind: "available", data: panchangFixture }),
+      },
+    );
+
+    expect(metadata.tithi?.verified).toBe(true);
+    expect(metadata.verified).toBe(true);
+  });
+
+  it("leaves the provenance flag unset for a computed tithi", () => {
+    const metadata = getDayMetadata(
+      { year: 2084, month: 1, day: 1 },
+      fixtureDeps(),
+    );
+
+    expect(metadata.tithi).toBeDefined();
+    expect(metadata.tithi?.verified).toBeUndefined();
+    expect(metadata.verified).toBe(true);
+  });
+
   it("uses bundled defaults and computes the tithi", () => {
     const metadata = getDayMetadata(
       { year: 2083, month: 9, day: 1 },

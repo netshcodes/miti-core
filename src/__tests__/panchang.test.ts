@@ -1,3 +1,4 @@
+import type { BsDate } from "@netsh/miti";
 import { describe, expect, it } from "vitest";
 
 import { MitiCoreError } from "../errors.js";
@@ -57,6 +58,71 @@ describe("getTithiForBsDate", () => {
     );
 
     expect(tithi.tithiNumber).toBe(7);
+  });
+
+  it("carries the panchang file's verified flag on a resolved override", () => {
+    const options = (data: unknown) => ({
+      loader: availableLoader(data),
+      calculator: astronomicalTithiCalculator,
+    });
+    const bsDate: BsDate = { year: 2084, month: 1, day: 1 };
+
+    expect(getTithiForBsDate(bsDate, options(panchangFixture)).verified).toBe(
+      true,
+    );
+    expect(
+      getTithiForBsDate(bsDate, options({ ...panchangFixture, verified: false }))
+        .verified,
+    ).toBe(false);
+    expect(
+      getTithiForBsDate(bsDate, {
+        loader: () => ({ kind: "missing" }),
+        calculator: astronomicalTithiCalculator,
+      }).verified,
+    ).toBeUndefined();
+  });
+
+  it("rejects a panchang file whose bsYear does not match the requested year", () => {
+    const error = captureError(() =>
+      getTithiForBsDate(
+        { year: 2085, month: 1, day: 1 },
+        {
+          loader: availableLoader(panchangFixture),
+          calculator: astronomicalTithiCalculator,
+        },
+      ),
+    );
+
+    expect(error).toBeInstanceOf(MitiCoreError);
+    if (error instanceof MitiCoreError) {
+      expect(error.code).toBe("INVALID_PANCHANG_DATA");
+      expect(error.path).toBe("$.bsYear");
+    }
+  });
+
+  it("rejects malformed panchang data through the lookup", () => {
+    const malformed = {
+      ...panchangFixture,
+      records: panchangFixture.records.map((record, index) =>
+        index === 0 ? { ...record, paksha: 42 } : record,
+      ),
+    };
+
+    const error = captureError(() =>
+      getTithiForBsDate(
+        { year: 2084, month: 1, day: 1 },
+        {
+          loader: availableLoader(malformed),
+          calculator: astronomicalTithiCalculator,
+        },
+      ),
+    );
+
+    expect(error).toBeInstanceOf(MitiCoreError);
+    if (error instanceof MitiCoreError) {
+      expect(error.code).toBe("INVALID_PANCHANG_DATA");
+      expect(error.path).toBe("$.records[0].paksha");
+    }
   });
 
   it("rejects an invalid BS date before consulting data", () => {
@@ -120,5 +186,85 @@ describe("panchang data validation", () => {
       expect(parsed.error.code).toBe("INVALID_PANCHANG_DATA");
       expect(parsed.error.path).toBe("$.records[0].paksha");
     }
+  });
+
+  it("rejects a record whose bsDate.year differs from the file bsYear", () => {
+    const records = panchangFixture.records.map((record, index) =>
+      index === 0
+        ? { ...record, bsDate: { year: 2085, month: 1, day: 1 } }
+        : record,
+    );
+
+    const parsed = parsePanchangYearData({ ...panchangFixture, records });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) {
+      expect(parsed.error.code).toBe("INVALID_PANCHANG_DATA");
+      expect(parsed.error.path).toBe("$.records[0].bsDate.year");
+    }
+  });
+
+  it("rejects duplicate BS dates", () => {
+    const records = [...panchangFixture.records, ...panchangFixture.records];
+
+    const parsed = parsePanchangYearData({ ...panchangFixture, records });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) {
+      expect(parsed.error.code).toBe("INVALID_PANCHANG_DATA");
+      expect(parsed.error.path).toBe("$.records[1].bsDate");
+      expect(parsed.error.message).toContain("duplicate BS date 2084-1-1");
+    }
+  });
+
+  describe("suvaSait parsing", () => {
+    it("parses suva sait windows", () => {
+      const records = panchangFixture.records.map((record, index) =>
+        index === 0
+          ? {
+              ...record,
+              suvaSait: [
+                { label: "Abhijit", startsAt: "11:45", endsAt: "12:30" },
+                { label: "Godhuli", startsAt: "18:10", endsAt: "18:25" },
+              ],
+            }
+          : record,
+      );
+
+      const parsed = parsePanchangYearData({ ...panchangFixture, records });
+      expect(parsed.ok).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.value.records[0]?.suvaSait).toEqual([
+          { label: "Abhijit", startsAt: "11:45", endsAt: "12:30" },
+          { label: "Godhuli", startsAt: "18:10", endsAt: "18:25" },
+        ]);
+      }
+    });
+
+    it("rejects a non-array suvaSait with a path-specific error", () => {
+      const records = panchangFixture.records.map((record, index) =>
+        index === 0 ? { ...record, suvaSait: "noon" } : record,
+      );
+
+      const parsed = parsePanchangYearData({ ...panchangFixture, records });
+      expect(parsed.ok).toBe(false);
+      if (!parsed.ok) {
+        expect(parsed.error.code).toBe("INVALID_PANCHANG_DATA");
+        expect(parsed.error.path).toBe("$.records[0].suvaSait");
+      }
+    });
+
+    it("rejects a suva sait window missing endsAt", () => {
+      const records = panchangFixture.records.map((record, index) =>
+        index === 0
+          ? { ...record, suvaSait: [{ label: "Abhijit", startsAt: "11:45" }] }
+          : record,
+      );
+
+      const parsed = parsePanchangYearData({ ...panchangFixture, records });
+      expect(parsed.ok).toBe(false);
+      if (!parsed.ok) {
+        expect(parsed.error.code).toBe("INVALID_PANCHANG_DATA");
+        expect(parsed.error.path).toBe("$.records[0].suvaSait[0].endsAt");
+      }
+    });
   });
 });

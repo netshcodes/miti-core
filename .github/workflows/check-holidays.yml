@@ -1,0 +1,32 @@
+name: Check MoHA holiday notices
+
+on:
+  schedule:
+    # 08:15 Nepal time. The script checks the exact three-week window.
+    - cron: "30 2 23-31 3 *"
+    - cron: "30 2 1-14 4 *"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: check-moha-holidays
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --prod --ignore-scripts
+      - name: Check for next year's holiday notice before Nepali New Year
+        run: node scripts/check-holidays.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
